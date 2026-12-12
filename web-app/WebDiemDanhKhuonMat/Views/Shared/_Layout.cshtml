@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Điểm danh</title>
+    <script>
+        // Áp theme trước khi vẽ trang (tránh nháy sáng): lựa chọn đã lưu, nếu chưa có thì theo hệ điều hành.
+        (function () {
+            var luu = null;
+            try { luu = localStorage.getItem('theme'); } catch (e) { }
+            document.documentElement.dataset.bsTheme = (luu === 'dark' || luu === 'light')
+                ? luu
+                : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+        string Active(string c) => string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+    }
+    <header class="app-header">
+        <nav class="navbar navbar-expand-md">
+            <div class="container">
+                <a class="app-brand" asp-controller="Home" asp-action="Index"><span class="dot"></span>Điểm danh</a>
+                <div class="header-tools ms-auto order-md-last">
+                    <button type="button" class="btn btn-outline-secondary btn-icon" id="nutCheDoToi"
+                            aria-label="Bật chế độ tối" aria-pressed="false" title="Bật chế độ tối">
+                        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+                        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+                    </button>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                    }
+                </div>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul class="navbar-nav app-nav ms-4 me-auto">
+                            @if (User.IsInRole(VaiTro.GiangVien))
+                            {
+                                <li class="nav-item"><a class="@Active("GiangDay")" asp-controller="GiangDay" asp-action="Index">Lớp của tôi</a></li>
+                            }
+                            @if (User.IsInRole(VaiTro.Admin))
+                            {
+                                <li class="nav-item"><a class="@Active("LopHocPhan")" asp-controller="LopHocPhan" asp-action="Index">Lớp học phần</a></li>
+                                <li class="nav-item"><a class="@Active("SinhVien")" asp-controller="SinhVien" asp-action="Index">Sinh viên</a></li>
+                                <li class="nav-item"><a class="@Active("GiangVien")" asp-controller="GiangVien" asp-action="Index">Giảng viên</a></li>
+                                <li class="nav-item"><a class="@Active("HocPhan")" asp-controller="HocPhan" asp-action="Index">Học phần</a></li>
+                                <li class="nav-item"><a class="@Active("Phong")" asp-controller="Phong" asp-action="Index">Phòng</a></li>
+                                <li class="nav-sep d-none d-md-block" aria-hidden="true"></li>
+                                <li class="nav-item"><a class="@Active("QuanTri")" asp-controller="QuanTri" asp-action="Index">Cấu hình</a></li>
+                            }
+                        </ul>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center gap-3 py-2">
+                            <span class="mono text-muted" style="font-size:12px">@User.Identity.Name</span>
+                            <button type="submit" class="btn btn-outline-secondary">Đăng xuất</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </nav>
+    </header>
+    <main role="main" class="container pb-4">
+        <partial name="_ThongBao" />
+        @RenderBody()
+    </main>
+    <footer class="app-footer">
+        <div class="container d-flex justify-content-between">
+            <span>Hệ thống điểm danh bằng nhận diện khuôn mặt</span>
+            <span class="mono">NTU · 2026</span>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

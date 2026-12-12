@@ -1,0 +1,62 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.DiemDanhLopViewModel
+@using WebDiemDanhKhuonMat.Models.ViewModels
+@{
+    var l = Model.Lop;
+    var t = Model.TaoBuoi;
+    ViewData["Title"] = $"Buổi học — {l.MaLHP}";
+}
+<partial name="_LopTabs" model="new LopTabsViewModel(l, TabLop.BuoiHoc)" />
+
+<h2 class="section">Tạo buổi học</h2>
+<form asp-action="TaoBuoi" method="post" class="inline-form mb-4">
+    <input type="hidden" name="MaLHP" value="@l.MaLHP" />
+    <div>
+        <label for="Ngay" class="form-label">Ngày</label>
+        <input id="Ngay" name="Ngay" type="date" class="form-control" value="@t.Ngay?.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div>
+        <label for="GioBatDau" class="form-label">Giờ bắt đầu</label>
+        <input id="GioBatDau" name="GioBatDau" type="time" class="form-control" value="@t.GioBatDau?.ToString("HH:mm")" required />
+    </div>
+    <div>
+        <label for="SoPhutTre" class="form-label">Cho phép trễ (phút)</label>
+        <input id="SoPhutTre" name="SoPhutTre" type="number" min="0" max="120" class="form-control" value="@t.SoPhutTre" required />
+    </div>
+    <div><button type="submit" class="btn btn-primary">Tạo buổi</button></div>
+</form>
+
+<h2 class="section">Các buổi học <span class="mono text-muted" style="font-weight:400">· @Model.Buois.Count</span></h2>
+<div class="table-wrap">
+    @if (Model.Buois.Count == 0)
+    {
+        <div class="empty">Lớp chưa có buổi học nào. Tạo buổi ở trên rồi bấm Mở buổi để bắt đầu điểm danh.</div>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Ngày</th><th>Giờ</th><th>Trạng thái</th>
+                    <th class="num">Có mặt</th><th class="num">Trễ</th><th class="num">Vắng</th><th class="num">Có phép</th><th class="num">Cần xác nhận</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model.Buois)
+                {
+                    <tr>
+                        <td class="mono"><a asp-action="Buoi" asp-route-id="@b.MaBuoi">@b.Ngay.ToString("dd/MM/yyyy")</a></td>
+                        <td class="mono">@b.GioBatDau.ToString("HH:mm") <span class="text-muted">+@b.SoPhutTre′</span></td>
+                        <td><span class="@(b.TrangThai == TrangThaiBuoi.DangMo ? "tag tag-accent" : "tag")">@TrangThaiBuoi.TenHienThi(b.TrangThai)</span></td>
+                        <td class="num">@b.CoMat</td>
+                        <td class="num">@b.Tre</td>
+                        <td class="num">@b.Vang</td>
+                        <td class="num">@b.CoPhep</td>
+                        <td class="num">@if (b.CanXacNhan > 0) { <span class="tag tag-accent">@b.CanXacNhan</span> } else { <span class="text-muted">0</span> }</td>
+                        <td class="actions"><a asp-action="Buoi" asp-route-id="@b.MaBuoi">Điểm danh</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

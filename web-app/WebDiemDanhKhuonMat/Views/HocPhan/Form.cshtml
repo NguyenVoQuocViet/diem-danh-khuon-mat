@@ -1,0 +1,35 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.HocPhanFormViewModel
+@{
+    ViewData["Title"] = Model.LaSua ? $"Sửa học phần {Model.MaHP}" : "Thêm học phần";
+}
+<div class="page-head">
+    <div><div class="label mb-1">Học phần</div><h1>@(Model.LaSua ? $"Sửa {Model.MaHP}" : "Thêm học phần")</h1></div>
+</div>
+
+<form asp-action="@(Model.LaSua ? "Edit" : "Create")" asp-route-id="@(Model.LaSua ? Model.MaHP : null)" method="post" class="form-panel" novalidate>
+    <div asp-validation-summary="ModelOnly" class="notice notice-err"></div>
+    <input type="hidden" asp-for="LaSua" />
+    <div class="row g-3">
+        <div class="col-sm-4">
+            <label asp-for="MaHP" class="form-label"></label>
+            <input asp-for="MaHP" class="form-control mono" readonly="@Model.LaSua" />
+            <span asp-validation-for="MaHP"></span>
+        </div>
+        <div class="col-sm-8">
+            <label asp-for="TenHP" class="form-label"></label>
+            <input asp-for="TenHP" class="form-control" />
+            <span asp-validation-for="TenHP"></span>
+        </div>
+        <div class="col-sm-4">
+            <label asp-for="SoTinChi" class="form-label"></label>
+            <input asp-for="SoTinChi" class="form-control mono" type="number" min="1" max="20" />
+            <span asp-validation-for="SoTinChi"></span>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

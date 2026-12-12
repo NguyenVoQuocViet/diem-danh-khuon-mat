@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+    var vaiTro = User.IsInRole(VaiTro.Admin) ? "Quản trị viên"
+               : User.IsInRole(VaiTro.GiangVien) ? "Giảng viên"
+               : "Chưa có vai trò";
+}
+
+<div class="page-head">
+    <div>
+        <div class="label mb-1">@vaiTro</div>
+        <h1>Xin chào, @User.Identity?.Name</h1>
+    </div>
+</div>
+
+@if (User.IsInRole(VaiTro.Admin))
+{
+    <div class="spec">
+        <div><div class="label">Lớp học phần</div><div class="value"><a asp-controller="LopHocPhan" asp-action="Index">Quản lý lớp, ghi danh</a></div></div>
+        <div><div class="label">Sinh viên</div><div class="value"><a asp-controller="SinhVien" asp-action="Import">Import từ Excel</a></div></div>
+        <div><div class="label">Danh mục</div><div class="value"><a asp-controller="HocPhan" asp-action="Index">Học phần</a> · <a asp-controller="Phong" asp-action="Index">Phòng</a></div></div>
+        <div><div class="label">Cấu hình</div><div class="value"><a asp-controller="QuanTri" asp-action="Index">Ngưỡng nhận diện</a></div></div>
+    </div>
+}
+else if (User.IsInRole(VaiTro.GiangVien))
+{
+    <a asp-controller="GiangDay" asp-action="Index" class="btn btn-primary">Xem lớp của tôi</a>
+}

@@ -1,0 +1,16 @@
+@model IReadOnlyList<WebDiemDanhKhuonMat.Models.Entities.CauHinh>
+@{
+    ViewData["Title"] = "Cấu hình";
+}
+<div class="page-head"><h1>Cấu hình hệ thống</h1><span class="label">Bảng CauHinh</span></div>
+<div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Khóa</th><th>Giá trị</th><th>Mô tả</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr><td class="mono">@c.Khoa</td><td class="mono">@c.GiaTri</td><td class="text-muted">@c.MoTa</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

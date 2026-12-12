@@ -1,0 +1,35 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.DangNhapViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="login">
+    <div class="label mb-2">Hệ thống điểm danh</div>
+    <div class="panel">
+        <h1 style="font-size:20px;font-weight:600;letter-spacing:-0.015em" class="mb-4">Đăng nhập</h1>
+        <form asp-action="Login" method="post" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="notice notice-err" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="MatKhau" class="form-label"></label>
+                <input asp-for="MatKhau" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="MatKhau"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="GhiNho" class="form-check-input" />
+                <label asp-for="GhiNho" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

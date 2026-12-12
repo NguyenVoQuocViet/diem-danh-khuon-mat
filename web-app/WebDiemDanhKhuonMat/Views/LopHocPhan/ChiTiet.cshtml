@@ -1,0 +1,64 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.LopHocPhanChiTietViewModel
+@using WebDiemDanhKhuonMat.Models.ViewModels
+@{
+    var l = Model.Lop;
+    ViewData["Title"] = $"Lớp {l.MaLHP}";
+}
+<partial name="_LopTabs" model="new LopTabsViewModel(l, TabLop.SinhVien)" />
+
+<div class="spec mb-4">
+    <div><div class="label">Giảng viên</div><div class="value">@l.TenGV</div></div>
+    <div><div class="label">Lịch học</div><div class="value mono">@LichHoc.TenThu(l.Thu) · tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</div></div>
+    <div><div class="label">Phòng</div><div class="value">@(l.TenPhong ?? "Chưa xếp")</div></div>
+    <div><div class="label">Sĩ số</div><div class="value mono">@l.SoSinhVien@(l.SucChua is int sc ? $" / {sc}" : "")</div></div>
+</div>
+
+@if (Model.ChoPhepGhiDanh)
+{
+    <div class="d-flex justify-content-end mb-2"><a asp-action="Edit" asp-route-id="@l.MaLHP" class="btn btn-outline-secondary">Sửa thông tin lớp</a></div>
+    <h2 class="section">Ghi danh sinh viên</h2>
+    <form asp-action="GhiDanh" asp-route-id="@l.MaLHP" method="post" class="form-panel mb-4">
+        <label for="danhSachMaSV" class="form-label">Mã sinh viên</label>
+        <textarea id="danhSachMaSV" name="danhSachMaSV" rows="2" class="form-control mono" placeholder="66134520, 66134521 …"></textarea>
+        <div class="form-text">Nhiều mã cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng.</div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">Ghi danh</button></div>
+    </form>
+}
+
+<h2 class="section">Danh sách sinh viên <span class="mono text-muted" style="font-weight:400">· @Model.SinhViens.Count</span></h2>
+<div class="table-wrap">
+    @if (Model.SinhViens.Count == 0)
+    {
+        <div class="empty">Lớp chưa có sinh viên.</div>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead><tr><th class="num">#</th><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Email</th><th>Sinh trắc</th>@if (Model.ChoPhepGhiDanh) { <th></th> }</tr></thead>
+            <tbody>
+                @{ var stt = 0; }
+                @foreach (var s in Model.SinhViens)
+                {
+                    stt++;
+                    <tr>
+                        <td class="num text-muted">@stt</td>
+                        <td class="mono">@s.MaSV</td>
+                        <td>@s.HoTen</td>
+                        <td class="mono">@s.MaLop</td>
+                        <td class="mono text-muted">@s.Email</td>
+                        <td>@if (s.DongYSinhTrac) { <span class="tag tag-ok">Đồng ý</span> } else { <span class="tag">Chưa</span> }</td>
+                        @if (Model.ChoPhepGhiDanh)
+                        {
+                            <td class="actions">
+                                <form asp-action="HuyGhiDanh" asp-route-id="@l.MaLHP" method="post" class="d-inline" onsubmit="return confirm('Hủy ghi danh @s.MaSV khỏi lớp?')">
+                                    <input type="hidden" name="maSV" value="@s.MaSV" />
+                                    <button type="submit" class="btn-link-danger">Hủy ghi danh</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

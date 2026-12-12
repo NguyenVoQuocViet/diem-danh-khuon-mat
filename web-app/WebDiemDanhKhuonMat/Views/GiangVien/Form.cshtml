@@ -1,0 +1,68 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.GiangVienFormViewModel
+@{
+    ViewData["Title"] = Model.LaSua ? $"Sửa giảng viên {Model.MaGV}" : "Thêm giảng viên";
+}
+<div class="page-head">
+    <div><div class="label mb-1">Giảng viên</div><h1>@(Model.LaSua ? $"Sửa {Model.MaGV}" : "Thêm giảng viên")</h1></div>
+</div>
+
+<form asp-action="@(Model.LaSua ? "Edit" : "Create")" asp-route-id="@(Model.LaSua ? Model.MaGV : null)" method="post" class="form-panel" novalidate>
+    <div asp-validation-summary="ModelOnly" class="notice notice-err"></div>
+    <input type="hidden" asp-for="LaSua" />
+    <div class="row g-3">
+        <div class="col-sm-4">
+            <label asp-for="MaGV" class="form-label"></label>
+            <input asp-for="MaGV" class="form-control mono" readonly="@Model.LaSua" />
+            <span asp-validation-for="MaGV"></span>
+        </div>
+        <div class="col-sm-8">
+            <label asp-for="HoTen" class="form-label"></label>
+            <input asp-for="HoTen" class="form-control" />
+            <span asp-validation-for="HoTen"></span>
+        </div>
+        <div class="col-sm-8">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control mono" />
+            <span asp-validation-for="Email"></span>
+        </div>
+        <div class="col-sm-4">
+            <label asp-for="MaKhoa" class="form-label"></label>
+            <input asp-for="MaKhoa" class="form-control mono" />
+            <span asp-validation-for="MaKhoa"></span>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+</form>
+
+@if (Model.LaSua)
+{
+    <h2 class="section">Tài khoản đăng nhập</h2>
+    @if (Model.TaiKhoan is not null)
+    {
+        <p class="text-muted">Đã liên kết với <span class="mono">@Model.TaiKhoan</span> (vai trò Giảng viên).</p>
+    }
+    else
+    {
+        <p class="text-muted mb-2">Chưa có tài khoản. Tạo tài khoản vai trò Giảng viên và liên kết với hồ sơ này.</p>
+        <form asp-action="TaoTaiKhoan" method="post" class="form-panel" autocomplete="off">
+            <input type="hidden" name="MaGV" value="@Model.MaGV" />
+            <div class="row g-3">
+                <div class="col-sm-7">
+                    <label class="form-label" for="tkEmail">Email đăng nhập</label>
+                    <input id="tkEmail" name="Email" class="form-control mono" value="@Model.Email" required />
+                </div>
+                <div class="col-sm-5">
+                    <label class="form-label" for="tkMatKhau">Mật khẩu ban đầu</label>
+                    <input id="tkMatKhau" name="MatKhau" type="password" class="form-control" minlength="8" required autocomplete="new-password" />
+                    <div class="form-text">Tối thiểu 8 ký tự, có chữ hoa, chữ thường, số, ký tự đặc biệt.</div>
+                </div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-outline-secondary">Tạo tài khoản</button></div>
+        </form>
+    }
+}
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

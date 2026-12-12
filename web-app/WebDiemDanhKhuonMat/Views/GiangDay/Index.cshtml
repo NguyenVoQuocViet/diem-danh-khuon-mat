@@ -1,0 +1,35 @@
+@model IReadOnlyList<WebDiemDanhKhuonMat.Models.Dtos.LopHocPhanTomTatDto>
+@{
+    ViewData["Title"] = "Lớp của tôi";
+}
+<div class="page-head">
+    <div><div class="label mb-1">Giảng viên</div><h1>@ViewData["HoTen"]</h1></div>
+    <span class="label">@Model.Count lớp</span>
+</div>
+
+<div class="table-wrap">
+    @if (Model.Count == 0)
+    {
+        <div class="empty">Chưa được phân công lớp nào.</div>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead><tr><th>Mã lớp</th><th>Học phần</th><th>Học kỳ</th><th>Lịch</th><th>Phòng</th><th class="num">Sĩ số</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td class="mono"><a asp-action="ChiTiet" asp-route-id="@l.MaLHP">@l.MaLHP</a></td>
+                        <td>@l.TenHP</td>
+                        <td class="mono">@l.HocKy</td>
+                        <td class="mono">@LichHoc.TenThu(l.Thu) · tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</td>
+                        <td>@(l.TenPhong ?? "—")</td>
+                        <td class="num">@l.SoSinhVien</td>
+                        <td class="actions"><a asp-controller="DiemDanh" asp-action="Lop" asp-route-id="@l.MaLHP">Điểm danh</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

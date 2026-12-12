@@ -1,0 +1,6 @@
+@{
+    ViewData["Title"] = "Không có quyền";
+}
+<div class="page-head"><h1>Không có quyền truy cập</h1></div>
+<p class="text-muted">Tài khoản <span class="mono">@User.Identity?.Name</span> không được phép mở trang này.</p>
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về trang chủ</a>

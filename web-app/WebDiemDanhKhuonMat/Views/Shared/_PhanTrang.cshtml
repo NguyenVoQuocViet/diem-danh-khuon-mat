@@ -1,0 +1,31 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.IPagedResult
+@{
+    Dictionary<string, string> Link(int trang)
+    {
+        var d = new Dictionary<string, string> { ["trang"] = trang.ToString() };
+        if (!string.IsNullOrWhiteSpace(Model.TuKhoa)) d["q"] = Model.TuKhoa!;
+        foreach (var (k, v) in Model.BoLoc) if (!string.IsNullOrWhiteSpace(v)) d[k] = v!;
+        return d;
+    }
+    var tu = Math.Max(1, Model.Trang - 2);
+    var den = Math.Min(Model.SoTrang, Model.Trang + 2);
+    var batDau = Model.TongSo == 0 ? 0 : (Model.Trang - 1) * Model.KichThuoc + 1;
+    var ketThuc = Math.Min(Model.Trang * Model.KichThuoc, Model.TongSo);
+}
+<div class="pager">
+    <span class="mono">@batDau–@ketThuc / @Model.TongSo</span>
+    @if (Model.SoTrang > 1)
+    {
+        <nav class="pages" aria-label="Phân trang">
+            @if (Model.Trang > 1) { <a asp-action="Index" asp-all-route-data="Link(Model.Trang - 1)" aria-label="Trang trước">‹</a> }
+            else { <span class="disabled">‹</span> }
+            @for (var i = tu; i <= den; i++)
+            {
+                if (i == Model.Trang) { <span class="current" aria-current="page">@i</span> }
+                else { <a asp-action="Index" asp-all-route-data="Link(i)">@i</a> }
+            }
+            @if (Model.Trang < Model.SoTrang) { <a asp-action="Index" asp-all-route-data="Link(Model.Trang + 1)" aria-label="Trang sau">›</a> }
+            else { <span class="disabled">›</span> }
+        </nav>
+    }
+</div>

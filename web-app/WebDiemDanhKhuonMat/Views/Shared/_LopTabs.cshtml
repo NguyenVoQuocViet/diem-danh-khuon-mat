@@ -1,0 +1,26 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.LopTabsViewModel
+@using WebDiemDanhKhuonMat.Models.ViewModels
+@{
+    var l = Model.Lop;
+    var laAdmin = User.IsInRole(VaiTro.Admin);
+    string Cls(TabLop t) => t == Model.Tab ? "tab active" : "tab";
+}
+<div class="page-head">
+    <div>
+        <div class="label mb-1">Lớp học phần · @l.HocKy · @LichHoc.TenThu(l.Thu) tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</div>
+        <h1><span class="mono">@l.MaLHP</span> — @l.TenHP</h1>
+    </div>
+    @if (laAdmin)
+    {
+        <a asp-controller="LopHocPhan" asp-action="Index" class="btn btn-outline-secondary">Danh sách lớp</a>
+    }
+    else
+    {
+        <a asp-controller="GiangDay" asp-action="Index" class="btn btn-outline-secondary">Lớp của tôi</a>
+    }
+</div>
+<nav class="tabs mb-4" aria-label="Khu vực lớp">
+    <a class="@Cls(TabLop.SinhVien)" asp-controller="@(laAdmin ? "LopHocPhan" : "GiangDay")" asp-action="ChiTiet" asp-route-id="@l.MaLHP">Sinh viên</a>
+    <a class="@Cls(TabLop.BuoiHoc)" asp-controller="DiemDanh" asp-action="Lop" asp-route-id="@l.MaLHP">Buổi học &amp; điểm danh</a>
+    <a class="@Cls(TabLop.ThongKe)" asp-controller="DiemDanh" asp-action="ThongKe" asp-route-id="@l.MaLHP">Thống kê chuyên cần</a>
+</nav>

@@ -1,0 +1,87 @@
+# =====================================================================
+#  .gitignore — Hệ thống điểm danh bằng nhận diện khuôn mặt
+#  Gồm: ASP.NET Core (web-app/), Python (ai-service/), SQL Server (data/)
+# =====================================================================
+
+# Mật khẩu Admin, khóa AES nằm trong user-secrets (ngoài repo) hoặc biến môi trường.
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+secrets.json
+appsettings.*.local.json
+appsettings.Production.json
+
+# ---------- Cơ sở dữ liệu ----------
+# File DB thật: dựng lại bằng data/tao_bang.sql + data/du_lieu_mau.sql
+*.mdf
+*.ldf
+*.ndf
+*.bak
+
+# ---------- .NET / Visual Studio ----------
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+.vs/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+*.cache
+project.lock.json
+project.fragment.lock.json
+artifacts/
+TestResults/
+[Tt]est[Rr]esult*/
+*.nupkg
+*.snupkg
+packages/
+.idea/
+*.sln.iml
+
+# ---------- Python (ai-service) ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.ipynb_checkpoints/
+# Trọng số mô hình DeepFace/ArcFace tải về (rất nặng, tự tải lại khi chạy)
+.deepface/
+weights/
+*.h5
+*.onnx
+*.pt
+*.pth
+
+# ---------- Dữ liệu khuôn mặt: không lưu ảnh gốc ----------
+uploads/
+anh-tam/
+
+# ---------- Tài liệu ----------
+# Bài giảng các môn (PDF của giảng viên, ~89 MB) — chỉ dùng tham khảo cá nhân
+docs/
+# File tạm của Word/Excel khi đang mở
+~$*
+*.tmp
+
+
+# ---------- Hệ điều hành, editor ----------
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# ---------- Claude Code: cấu hình máy cá nhân ----------
+.claude/settings.local.json
+CLAUDE.md

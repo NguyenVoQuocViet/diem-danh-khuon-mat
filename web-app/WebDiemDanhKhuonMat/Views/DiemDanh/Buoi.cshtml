@@ -1,0 +1,155 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.DiemDanhBuoiViewModel
+@using WebDiemDanhKhuonMat.Models.ViewModels
+@{
+    var l = Model.Lop;
+    var b = Model.Buoi;
+    var choSua = b.TrangThai != TrangThaiBuoi.ChuaMo;
+    ViewData["Title"] = $"Điểm danh {b.Ngay:dd/MM/yyyy} — {l.MaLHP}";
+    string LinkLoc(string? loc) => Url.Action("Buoi", new { id = b.MaBuoi, loc })!;
+    string ClsLoc(string? loc) => (Model.Loc ?? "") == (loc ?? "") ? "chip active" : "chip";
+    var tenSua = new[] { TrangThaiDiemDanh.CoMat, TrangThaiDiemDanh.Tre, TrangThaiDiemDanh.Vang, TrangThaiDiemDanh.CoPhep };
+}
+<partial name="_LopTabs" model="new LopTabsViewModel(l, TabLop.BuoiHoc)" />
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <a asp-action="Lop" asp-route-id="@l.MaLHP" class="text-muted" style="font-size:13px">← Các buổi</a>
+        <h2 class="m-0" style="font-size:16px;font-weight:600">Buổi <span class="mono">@b.Ngay.ToString("dd/MM/yyyy")</span></h2>
+        <span class="@(b.TrangThai == TrangThaiBuoi.DangMo ? "tag tag-accent" : "tag")">@TrangThaiBuoi.TenHienThi(b.TrangThai)</span>
+    </div>
+    <div class="d-flex gap-2">
+        @if (b.TrangThai == TrangThaiBuoi.ChuaMo)
+        {
+            <form asp-action="XoaBuoi" asp-route-id="@b.MaBuoi" method="post" onsubmit="return confirm('Xóa buổi học này?')">
+                <button type="submit" class="btn btn-outline-secondary">Xóa buổi</button>
+            </form>
+            <form asp-action="MoBuoi" asp-route-id="@b.MaBuoi" method="post">
+                <button type="submit" class="btn btn-primary">Mở buổi</button>
+            </form>
+        }
+        else if (b.TrangThai == TrangThaiBuoi.DangMo)
+        {
+            <form asp-action="KetThucBuoi" asp-route-id="@b.MaBuoi" method="post"
+                  onsubmit="return confirm('Kết thúc buổi? @Model.SoChuaDiemDanh sinh viên chưa điểm danh sẽ bị ghi Vắng.')">
+                <button type="submit" class="btn btn-primary">Kết thúc buổi</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="spec mb-3">
+    <div><div class="label">Giờ bắt đầu</div><div class="value mono">@b.GioBatDau.ToString("HH:mm")</div></div>
+    <div><div class="label">Hạn tính đúng giờ</div><div class="value mono">@Model.HanTre.ToString("HH:mm")</div></div>
+    <div><div class="label">Có mặt / Trễ</div><div class="value mono">@Model.Dem(TrangThaiDiemDanh.CoMat) / @Model.Dem(TrangThaiDiemDanh.Tre)</div></div>
+    <div><div class="label">Vắng / Có phép</div><div class="value mono">@Model.Dem(TrangThaiDiemDanh.Vang) / @Model.Dem(TrangThaiDiemDanh.CoPhep)</div></div>
+    <div><div class="label">Chưa điểm danh</div><div class="value mono">@Model.SoChuaDiemDanh</div></div>
+</div>
+
+@if (!choSua)
+{
+    <div class="notice">Buổi học chưa mở. Bấm <strong>Mở buổi</strong> để bắt đầu điểm danh.</div>
+}
+else if (Model.Dem(TrangThaiDiemDanh.CanXacNhan) > 0)
+{
+    <div class="notice notice-accent">
+        Có <strong>@Model.Dem(TrangThaiDiemDanh.CanXacNhan)</strong> kết quả nhận diện chưa chắc chắn cần duyệt.
+        <a href="@LinkLoc(TrangThaiDiemDanh.CanXacNhan)">Xem các dòng cần xác nhận</a>
+    </div>
+}
+
+<div class="chips mb-2">
+    <a class="@ClsLoc(null)" href="@LinkLoc(null)">Tất cả <span class="mono">@Model.DanhSach.Count</span></a>
+    <a class="@ClsLoc(TrangThaiDiemDanh.CanXacNhan)" href="@LinkLoc(TrangThaiDiemDanh.CanXacNhan)">Cần xác nhận <span class="mono">@Model.Dem(TrangThaiDiemDanh.CanXacNhan)</span></a>
+    <a class="@ClsLoc("Chua")" href="@LinkLoc("Chua")">Chưa điểm danh <span class="mono">@Model.SoChuaDiemDanh</span></a>
+    @foreach (var tt in tenSua)
+    {
+        <a class="@ClsLoc(tt)" href="@LinkLoc(tt)">@TrangThaiDiemDanh.TenHienThi(tt) <span class="mono">@Model.Dem(tt)</span></a>
+    }
+</div>
+
+<div class="table-wrap">
+    @if (!Model.DanhSachDaLoc.Any())
+    {
+        <div class="empty">@(Model.DanhSach.Count == 0 ? "Lớp chưa có sinh viên." : "Không có sinh viên nào ở mục này.")</div>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr><th class="num">#</th><th>Mã SV</th><th>Họ tên</th><th>Trạng thái</th><th>Giờ ghi nhận</th><th class="num">Tương đồng</th><th>Nguồn</th>@if (choSua) { <th></th> }</tr>
+            </thead>
+            <tbody>
+                @{ var stt = 0; }
+                @foreach (var d in Model.DanhSachDaLoc)
+                {
+                    stt++;
+                    var tt = d.ChuaDiemDanh ? null : d.TrangThai;
+                    <tr class="@(tt == TrangThaiDiemDanh.CanXacNhan ? "row-flag" : null)">
+                        <td class="num text-muted">@stt</td>
+                        <td class="mono">@d.MaSV</td>
+                        <td>@d.HoTen</td>
+                        <td><span class="@TrangThaiDiemDanh.CssTag(tt)">@(tt is null ? "Chưa điểm danh" : TrangThaiDiemDanh.TenHienThi(tt))</span></td>
+                        <td class="mono">@(d.ThoiGian?.ToString("HH:mm:ss") ?? "—")</td>
+                        <td class="num">@(d.DoTuongDong?.ToString("0.000") ?? "—")</td>
+                        <td class="mono text-muted">@(d.Nguon switch { NguonDiemDanh.AI => "AI", NguonDiemDanh.ThuCong => "Sửa tay", _ => "—" })</td>
+                        @if (choSua)
+                        {
+                            <td class="actions">
+                                @if (tt == TrangThaiDiemDanh.CanXacNhan)
+                                {
+                                    <form asp-action="Duyet" asp-route-id="@b.MaBuoi" method="post" class="d-inline">
+                                        <input type="hidden" name="maSV" value="@d.MaSV" />
+                                        <input type="hidden" name="loc" value="@Model.Loc" />
+                                        <button type="submit" name="chapNhan" value="true" class="btn btn-primary btn-sm">Xác nhận</button>
+                                        <button type="submit" name="chapNhan" value="false" class="btn btn-outline-secondary btn-sm">Bác bỏ</button>
+                                    </form>
+                                }
+                                <details class="sua">
+                                    <summary>Sửa</summary>
+                                    <form asp-action="Sua" asp-route-id="@b.MaBuoi" method="post" class="sua-form">
+                                        <input type="hidden" name="maSV" value="@d.MaSV" />
+                                        <input type="hidden" name="loc" value="@Model.Loc" />
+                                        <select name="trangThai" class="form-select form-select-sm" aria-label="Trạng thái mới cho @d.MaSV">
+                                            @foreach (var s in tenSua)
+                                            {
+                                                <option value="@s" selected="@(s == tt)">@TrangThaiDiemDanh.TenHienThi(s)</option>
+                                            }
+                                        </select>
+                                        <input name="lyDo" class="form-control form-control-sm" maxlength="255" required placeholder="Lý do (bắt buộc)" aria-label="Lý do sửa cho @d.MaSV" />
+                                        <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+                                    </form>
+                                </details>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<h2 class="section">Lịch sử chỉnh sửa <span class="mono text-muted" style="font-weight:400">· @Model.LichSu.Count</span></h2>
+<div class="table-wrap">
+    @if (Model.LichSu.Count == 0)
+    {
+        <div class="empty">Chưa có chỉnh sửa nào.</div>
+    }
+    else
+    {
+        <table class="table">
+            <thead><tr><th>Thời điểm</th><th>Sinh viên</th><th>Thay đổi</th><th>Lý do</th><th>Người sửa</th></tr></thead>
+            <tbody>
+                @foreach (var h in Model.LichSu)
+                {
+                    <tr>
+                        <td class="mono">@DateTime.SpecifyKind(h.ThoiGianUtc, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM HH:mm:ss")</td>
+                        <td><span class="mono">@h.MaSV</span> @h.HoTen</td>
+                        <td>@(h.TrangThaiCu is null ? "Chưa điểm danh" : TrangThaiDiemDanh.TenHienThi(h.TrangThaiCu)) → <strong>@TrangThaiDiemDanh.TenHienThi(h.TrangThaiMoi)</strong></td>
+                        <td>@h.LyDo</td>
+                        <td class="mono text-muted">@h.NguoiSua</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
