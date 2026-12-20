@@ -5,7 +5,7 @@ namespace WebDiemDanhKhuonMat.Models.ViewModels;
 
 public class LopHocPhanChiTietViewModel
 {
-    public required LopHocPhanTomTatDto Lop { get; init; }
-    public required IReadOnlyList<SinhVien> SinhViens { get; init; }
-    public bool ChoPhepGhiDanh { get; init; }
+    public LopHocPhan Lop { get; set; } = null!;
+    public List<SinhVien> SinhViens { get; set; } = new List<SinhVien>();
+    public bool ChoPhepGhiDanh { get; set; }   // Admin: true, Giảng viên: false (chỉ xem)
 }

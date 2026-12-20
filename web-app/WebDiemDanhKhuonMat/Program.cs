@@ -5,9 +5,9 @@ using System.Text.Unicode;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
 using WebDiemDanhKhuonMat.Data;
-using WebDiemDanhKhuonMat.Repositories;
+using WebDiemDanhKhuonMat.Face;
+using WebDiemDanhKhuonMat.Helpers;
 using WebDiemDanhKhuonMat.Security;
-using WebDiemDanhKhuonMat.Services;
 
 namespace WebDiemDanhKhuonMat
 {
@@ -42,7 +42,9 @@ namespace WebDiemDanhKhuonMat
                     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
                 })
                 .AddEntityFrameworkStores<ApplicationIdentityDbContext>()
-                .AddDefaultTokenProviders();
+                .AddDefaultTokenProviders()
+                .AddErrorDescriber<LoiIdentityTiengViet>()    // báo lỗi mật khẩu bằng tiếng Việt
+                .AddClaimsPrincipalFactory<TaoThongTinDangNhap>(); // thêm họ tên giảng viên vào thông tin đăng nhập
 
             builder.Services.ConfigureApplicationCookie(options =>
             {
@@ -66,24 +68,29 @@ namespace WebDiemDanhKhuonMat
             // Tài khoản Admin seed: Email trong appsettings, Password trong user-secrets / biến môi trường
             builder.Services.Configure<SeedAdminOptions>(builder.Configuration.GetSection(SeedAdminOptions.Section));
 
-            builder.Services.AddHttpContextAccessor();
-            builder.Services.AddMemoryCache(); // cache cho IConfigService
+            // Dịch vụ nhận diện khuôn mặt (Python). "DungGiaLap": true thì dùng bản giả lập, không cần chạy Python.
+            if (builder.Configuration.GetValue<bool>("DichVuNhanDien:DungGiaLap"))
+            {
+                builder.Services.AddSingleton<IFaceRecognitionClient, MockFaceClient>();
+            }
+            else
+            {
+                string diaChi = builder.Configuration["DichVuNhanDien:DiaChi"] ?? "http://127.0.0.1:8001";
+                builder.Services.AddHttpClient<IFaceRecognitionClient, FaceApiClient>(client =>
+                {
+                    client.BaseAddress = new Uri(diaChi);
+                    client.Timeout = TimeSpan.FromSeconds(60);   // lần gọi đầu, mô hình chạy CPU có thể chậm
+                });
+            }
 
-            // Repository: chỉ cho stored procedure / trigger của nghiệp vụ điểm danh
-            builder.Services.AddScoped<IDiemDanhRepository, DiemDanhRepository>();
+            // Mã hóa AES-256 vector khuôn mặt; khóa đọc từ user-secrets / biến môi trường (không nằm trong repo)
+            builder.Services.AddSingleton<MaHoaVector>();
 
-            // Services (dùng AppDbContext trực tiếp)
-            builder.Services.AddScoped<IConfigService, ConfigService>();
-            builder.Services.AddScoped<ISinhVienService, SinhVienService>();
-            builder.Services.AddScoped<ILopHocPhanService, LopHocPhanService>();
-            builder.Services.AddScoped<IBuoiHocService, BuoiHocService>();
-            builder.Services.AddScoped<IDiemDanhService, DiemDanhService>();
-            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-            builder.Services.AddScoped<ITaiKhoanService, TaiKhoanService>();
-            builder.Services.AddScoped<IHocPhanService, HocPhanService>();
-            builder.Services.AddScoped<IPhongService, PhongService>();
-            builder.Services.AddScoped<IGiangVienService, GiangVienService>();
-            builder.Services.AddScoped<ISinhVienImportService, SinhVienImportService>();
+            // Bỏ phiếu k/n khung hình khi điểm danh bằng camera (nhớ kết quả các khung gần nhất)
+            builder.Services.AddSingleton<BoPhieuKhungHinh>();
+
+            // Các controller nhận AppDbContext qua constructor (Dependency Injection) và gọi thẳng các hàm trong đó.
+            // Hàm truy cập CSDL nằm trong Data/AppDbContext.*.cs.
 
             var app = builder.Build();
 
@@ -100,6 +107,21 @@ namespace WebDiemDanhKhuonMat
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            // Tài khoản đang dùng mật khẩu mặc định (email) thì chỉ được vào trang tài khoản,
+            // các trang khác đều chuyển về trang Đổi mật khẩu.
+            app.Use(async (context, next) =>
+            {
+                string duongDan = context.Request.Path.Value ?? "";
+                bool laTrangTaiKhoan = duongDan.StartsWith("/Account", StringComparison.OrdinalIgnoreCase);
+                bool laFileTinh = Path.HasExtension(duongDan);   // css, js, ảnh...
+                if (context.User.HasClaim(MatKhauMacDinh.PhaiDoiMatKhau, "1") && !laTrangTaiKhoan && !laFileTinh)
+                {
+                    context.Response.Redirect("/Account/DoiMatKhau");
+                    return;
+                }
+                await next();
+            });
 
             // CSS/JS phải tải được cả ở trang đăng nhập (FallbackPolicy chặn mọi endpoint chưa mở).
             app.MapStaticAssets().AllowAnonymous();

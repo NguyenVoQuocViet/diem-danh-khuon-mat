@@ -29,7 +29,6 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<SinhVien> SinhViens { get; set; }
     public virtual DbSet<SuKien> SuKiens { get; set; }
     public virtual DbSet<ThamDu> ThamDus { get; set; }
-    public virtual DbSet<ThoiTiet> ThoiTiets { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,0 +1,60 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.KiemTraNhanDienViewModel
+@{
+    ViewData["Title"] = "Kiểm tra nhận diện";
+}
+<div class="page-head">
+    <div><div class="label mb-1">Quản trị</div><h1>Kiểm tra dịch vụ nhận diện</h1></div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cấu hình</a>
+</div>
+
+@if (Model.DichVuDangChay)
+{
+    <div class="notice notice-ok">Dịch vụ nhận diện đang chạy.</div>
+}
+else
+{
+    <div class="notice notice-err">Không kết nối được dịch vụ nhận diện. Chạy ai-service trước (xem ai-service/README.md).</div>
+}
+
+<form asp-action="KiemTraNhanDien" method="post" enctype="multipart/form-data" class="mb-4" style="max-width:480px">
+    <label for="anh" class="form-label">Ảnh JPEG/PNG</label>
+    <input id="anh" name="anh" type="file" accept="image/jpeg,image/png" class="form-control" required />
+    <div class="form-text">Ảnh chỉ xử lý trong bộ nhớ, không lưu lên máy chủ. Ngưỡng phát hiện lấy từ bảng CauHinh.</div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Gửi thử</button></div>
+</form>
+
+@if (Model.DaGui)
+{
+    <h2 class="section">Kết quả <span class="mono text-muted" style="font-weight:400">· @Model.TenAnh</span></h2>
+    @if (Model.Loi != null)
+    {
+        <div class="notice notice-err">@Model.Loi</div>
+    }
+    else if (Model.KhuonMats.Count == 0)
+    {
+        <div class="notice">Không tìm thấy khuôn mặt nào đạt chuẩn (đủ rõ, đủ lớn, nhìn thẳng).</div>
+    }
+    else
+    {
+        <p>Tìm thấy <strong>@Model.KhuonMats.Count</strong> khuôn mặt.</p>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>#</th><th>Khung (x, y, rộng, cao)</th><th class="num">Độ tin cậy</th><th class="num">Quality</th><th class="num">Số chiều vector</th><th>5 số đầu của vector</th></tr></thead>
+                <tbody>
+                    @for (int i = 0; i < Model.KhuonMats.Count; i++)
+                    {
+                        var m = Model.KhuonMats[i];
+                        <tr>
+                            <td class="mono">@(i + 1)</td>
+                            <td class="mono">@string.Join(", ", m.Bbox)</td>
+                            <td class="num">@m.Confidence.ToString("0.000")</td>
+                            <td class="num">@m.Quality.Score.ToString("0.000")</td>
+                            <td class="num">@m.Vector.Length</td>
+                            <td class="mono text-muted">@string.Join("  ", m.Vector.Take(5).Select(v => v.ToString("0.0000")))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

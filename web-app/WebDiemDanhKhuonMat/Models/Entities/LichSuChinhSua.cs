@@ -14,7 +14,7 @@ public partial class LichSuChinhSua
 
     public int MaBuoi { get; set; }
 
-    [StringLength(10)]
+    [StringLength(8)]
     [Unicode(false)]
     public string MaSV { get; set; } = null!;
 

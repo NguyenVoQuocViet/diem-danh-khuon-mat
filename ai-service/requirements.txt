@@ -1,0 +1,12 @@
+# Python 3.11 (TensorFlow chưa hỗ trợ tốt bản quá mới)
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+numpy==1.26.4
+opencv-python==4.10.0.84
+deepface==0.0.93
+tensorflow==2.18.0
+tf-keras==2.18.0
+retina-face==0.0.17
+# dùng cho cong_cu/thu_anh.py (gửi thử ảnh)
+requests==2.32.3

@@ -1,0 +1,40 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.DoiMatKhauViewModel
+@{
+    ViewData["Title"] = "Đổi mật khẩu";
+}
+<div class="page-head">
+    <div><div class="label mb-1">Tài khoản · @User.Identity?.Name</div><h1>Đổi mật khẩu</h1></div>
+</div>
+
+<form asp-action="DoiMatKhau" method="post" class="form-panel" novalidate>
+    @if (User.HasClaim(WebDiemDanhKhuonMat.Security.MatKhauMacDinh.PhaiDoiMatKhau, "1"))
+    {
+        <div class="notice notice-err" role="alert">Mật khẩu của bạn đang là mật khẩu mặc định (email). Hãy đổi mật khẩu mới trước khi dùng hệ thống.</div>
+    }
+    <div asp-validation-summary="ModelOnly" class="notice notice-err" role="alert"></div>
+
+    <div class="mb-3">
+        <label asp-for="MatKhauCu" class="form-label"></label>
+        <input asp-for="MatKhauCu" class="form-control" autocomplete="current-password" autofocus />
+        <span asp-validation-for="MatKhauCu"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="MatKhauMoi" class="form-label"></label>
+        <input asp-for="MatKhauMoi" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="MatKhauMoi"></span>
+        <div class="form-text">Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="NhapLaiMatKhau" class="form-label"></label>
+        <input asp-for="NhapLaiMatKhau" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="NhapLaiMatKhau"></span>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Đổi mật khẩu</button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

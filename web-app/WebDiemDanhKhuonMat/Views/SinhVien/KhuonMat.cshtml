@@ -1,0 +1,93 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.KhuonMatViewModel
+@{
+    ViewData["Title"] = "Khuôn mặt " + Model.SinhVien.MaSV;
+    var sv = Model.SinhVien;
+    int conLai = Model.SoToiDa - Model.AnhMau.Count;
+}
+<div class="page-head">
+    <div><div class="label mb-1">Đăng ký khuôn mặt</div><h1><span class="mono">@sv.MaSV</span> — @sv.HoTen</h1></div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Danh sách sinh viên</a>
+</div>
+
+@if (!sv.DongYSinhTrac)
+{
+    <div class="notice notice-err">
+        Sinh viên <strong>chưa đồng ý</strong> cho dùng dữ liệu khuôn mặt nên không thể đăng ký.
+        <a asp-action="Edit" asp-route-id="@sv.MaSV">Sửa thông tin sinh viên</a> để ghi nhận đồng ý.
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="label mb-2">Ảnh mẫu đã lưu · <span class="mono">@Model.AnhMau.Count/@Model.SoToiDa</span></div>
+        @if (Model.AnhMau.Count == 0)
+        {
+            <div class="empty">Chưa có ảnh mẫu nào.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>#</th><th class="num">Quality</th><th>Mô hình</th><th>Ngày tạo (UTC)</th></tr></thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.AnhMau.Count; i++)
+                        {
+                            var e = Model.AnhMau[i];
+                            <tr>
+                                <td class="mono">@(i + 1)</td>
+                                <td class="num">@e.DiemChatLuong?.ToString("0.00")</td>
+                                <td class="mono text-muted">@e.PhienBanMoHinh</td>
+                                <td class="mono">@e.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <form asp-action="XoaKhuonMat" asp-route-id="@sv.MaSV" method="post" class="mt-3"
+                  onsubmit="return confirm('Xóa toàn bộ dữ liệu khuôn mặt của @sv.MaSV?')">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Xóa dữ liệu khuôn mặt</button>
+            </form>
+        }
+        <div class="form-text mt-2">Chỉ lưu vector đặc trưng đã mã hóa AES-256, không lưu ảnh.</div>
+    </div>
+
+    <div class="col-lg-7">
+        @if (sv.DongYSinhTrac && conLai > 0)
+        {
+            <form asp-action="KhuonMat" asp-route-id="@sv.MaSV" method="post" enctype="multipart/form-data">
+                <label for="dsAnh" class="form-label">Chọn ảnh (còn thêm được <span class="mono">@conLai</span>)</label>
+                <input id="dsAnh" name="dsAnh" type="file" accept="image/jpeg,image/png" multiple class="form-control" required />
+                <div class="form-text">
+                    Mỗi ảnh chỉ có một người, mặt rõ, đủ sáng, rộng ít nhất 80px.
+                    Nên chụp 5 tư thế: nhìn thẳng, hơi quay trái, hơi quay phải, hơi ngẩng, hơi cúi.
+                    Ảnh JPEG/PNG, tối đa 5 MB mỗi ảnh.
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary">Đăng ký</button></div>
+            </form>
+        }
+        else if (sv.DongYSinhTrac)
+        {
+            <div class="notice">Đã đủ @Model.SoToiDa ảnh mẫu. Muốn đăng ký lại thì xóa dữ liệu khuôn mặt cũ trước.</div>
+        }
+
+        @if (Model.KetQua.Count > 0)
+        {
+            <h2 class="section">Kết quả</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Ảnh</th><th></th><th>Ghi chú</th></tr></thead>
+                    <tbody>
+                        @foreach (var k in Model.KetQua)
+                        {
+                            <tr>
+                                <td class="mono">@k.TenFile</td>
+                                <td>@if (k.ThanhCong) { <span class="tag tag-ok">Đã lưu</span> } else { <span class="tag tag-err">Bỏ qua</span> }</td>
+                                <td>@k.ThongBao</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

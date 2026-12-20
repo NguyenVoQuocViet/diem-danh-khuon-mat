@@ -13,7 +13,7 @@ public partial class Embedding
     [Key] // IDENTITY(1,1)
     public int MaEmb { get; set; }
 
-    [StringLength(10)]
+    [StringLength(8)]
     [Unicode(false)]
     public string MaSV { get; set; } = null!;
 

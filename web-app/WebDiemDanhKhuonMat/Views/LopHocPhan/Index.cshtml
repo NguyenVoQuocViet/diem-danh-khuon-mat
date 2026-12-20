@@ -1,7 +1,7 @@
-@model WebDiemDanhKhuonMat.Models.ViewModels.PagedResult<WebDiemDanhKhuonMat.Models.Dtos.LopHocPhanTomTatDto>
+@model WebDiemDanhKhuonMat.Models.ViewModels.PagedResult<WebDiemDanhKhuonMat.Models.Entities.LopHocPhan>
 @{
     ViewData["Title"] = "Lớp học phần";
-    var dsHocKy = (IReadOnlyList<string>)ViewData["DsHocKy"]!;
+    var dsHocKy = (List<string>)ViewData["DsHocKy"]!;
     Model.BoLoc.TryGetValue("hocKy", out var hocKy);
 }
 <div class="page-head">
@@ -33,12 +33,12 @@
                 {
                     <tr>
                         <td class="mono"><a asp-action="ChiTiet" asp-route-id="@l.MaLHP">@l.MaLHP</a></td>
-                        <td>@l.TenHP</td>
-                        <td>@l.TenGV</td>
+                        <td>@l.MaHPNavigation.TenHP</td>
+                        <td>@l.MaGVNavigation.HoTen</td>
                         <td class="mono">@l.HocKy</td>
                         <td class="mono">@LichHoc.TenThu(l.Thu) · tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</td>
                         <td class="mono">@(l.MaPhong ?? "—")</td>
-                        <td class="num">@l.SoSinhVien@(l.SucChua is int sc ? $"/{sc}" : "")</td>
+                        <td class="num">@l.SoSinhVien@(l.MaPhongNavigation?.SucChua is int sc ? $"/{sc}" : "")</td>
                         <td class="actions">
                             <a asp-action="Edit" asp-route-id="@l.MaLHP">Sửa</a>
                             <form asp-action="Delete" asp-route-id="@l.MaLHP" method="post" class="d-inline" onsubmit="return confirm('Xóa lớp @l.MaLHP và toàn bộ ghi danh?')">

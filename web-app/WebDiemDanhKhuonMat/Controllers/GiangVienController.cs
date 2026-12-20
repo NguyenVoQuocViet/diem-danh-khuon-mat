@@ -1,98 +1,188 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using WebDiemDanhKhuonMat.Data;
+using WebDiemDanhKhuonMat.Models.Entities;
 using WebDiemDanhKhuonMat.Models.ViewModels;
 using WebDiemDanhKhuonMat.Security;
-using WebDiemDanhKhuonMat.Services;
 
 namespace WebDiemDanhKhuonMat.Controllers;
 
 [Authorize(Roles = VaiTro.Admin)]
 public class GiangVienController : Controller
 {
-    private readonly IGiangVienService _service;
-    private readonly ITaiKhoanService _taiKhoan;
+    private readonly AppDbContext _context;
+    private readonly UserManager<IdentityUser> _userManager;   // quản lý tài khoản đăng nhập (Identity)
 
-    public GiangVienController(IGiangVienService service, ITaiKhoanService taiKhoan)
+    public GiangVienController(AppDbContext db, UserManager<IdentityUser> userManager)
     {
-        _service = service;
-        _taiKhoan = taiKhoan;
+        _context = db;
+        _userManager = userManager;
     }
 
-    public async Task<IActionResult> Index(string? q, int trang = 1, CancellationToken ct = default)
-        => View(await _service.TimKiemAsync(q, trang, 10, ct));
+    // GET: GiangVien
+    public async Task<IActionResult> Index(string? q, int trang = 1)
+    {
+        var ds = _context.GiangVien_DS(q);
+        var kq = PagedResult<GiangVien>.Tao(ds, trang, 10, q);
 
-    public IActionResult Create() => View("Form", new GiangVienFormViewModel());
+        // Số lớp đang dạy và tên đăng nhập (bảng AspNetUsers) của từng giảng viên
+        foreach (var gv in kq.Items)
+        {
+            gv.SoLop = _context.LopHocPhan_DS(null, null, gv.MaGV).Count;
+            gv.TaiKhoan = await LayTenTaiKhoanAsync(gv.UserId);
+        }
+        return View(kq);
+    }
 
+    // GET: GiangVien/Create
+    public IActionResult Create()
+    {
+        return View("Form", new GiangVienFormViewModel());
+    }
+
+    // POST: GiangVien/Create
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(GiangVienFormViewModel vm, CancellationToken ct)
-    {
-        if (!ModelState.IsValid) return View("Form", vm);
-        try
-        {
-            await _service.CreateAsync(vm.ToEntity(), ct);
-            TempData["ThongBao"] = $"Đã thêm giảng viên {vm.MaGV}.";
-            return RedirectToAction(nameof(Index));
-        }
-        catch (NghiepVuException ex)
-        {
-            ModelState.AddModelError(string.Empty, ex.Message);
-            return View("Form", vm);
-        }
-    }
-
-    public async Task<IActionResult> Edit(string id, CancellationToken ct)
-    {
-        var gv = await _service.GetByIdAsync(id, ct);
-        if (gv is null) return NotFound();
-        return View("Form", GiangVienFormViewModel.From(gv, await _service.GetEmailTaiKhoanAsync(id, ct)));
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(string id, GiangVienFormViewModel vm, CancellationToken ct)
-    {
-        vm.MaGV = id;
-        vm.LaSua = true;
-        vm.TaiKhoan = await _service.GetEmailTaiKhoanAsync(id, ct);
-        if (!ModelState.IsValid) return View("Form", vm);
-        try
-        {
-            await _service.UpdateAsync(vm.ToEntity(), ct);
-            TempData["ThongBao"] = $"Đã cập nhật giảng viên {id}.";
-            return RedirectToAction(nameof(Index));
-        }
-        catch (NghiepVuException ex)
-        {
-            ModelState.AddModelError(string.Empty, ex.Message);
-            return View("Form", vm);
-        }
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string id, CancellationToken ct)
-    {
-        try
-        {
-            await _service.DeleteAsync(id, ct);
-            TempData["ThongBao"] = $"Đã xóa giảng viên {id}.";
-        }
-        catch (NghiepVuException ex) { TempData["Loi"] = ex.Message; }
-        return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> TaoTaiKhoan(TaoTaiKhoanGiangVienViewModel vm, CancellationToken ct)
+    public IActionResult Create(GiangVienFormViewModel vm)
     {
         if (!ModelState.IsValid)
         {
-            TempData["Loi"] = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
-            return RedirectToAction(nameof(Edit), new { id = vm.MaGV });
+            return View("Form", vm);
         }
         try
         {
-            await _taiKhoan.TaoTaiKhoanGiangVienAsync(vm.MaGV, vm.Email.Trim(), vm.MatKhau, ct);
-            TempData["ThongBao"] = $"Đã tạo tài khoản {vm.Email} cho giảng viên {vm.MaGV}.";
+            _context.GiangVien_Them(vm.ToEntity());
+            TempData["ThongBao"] = $"Đã thêm giảng viên {vm.MaGV}.";
+            return RedirectToAction("Index");
         }
-        catch (NghiepVuException ex) { TempData["Loi"] = ex.Message; }
-        return RedirectToAction(nameof(Edit), new { id = vm.MaGV });
+        catch (SqlException ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+            return View("Form", vm);
+        }
+    }
+
+    // GET: GiangVien/Edit/5
+    public async Task<IActionResult> Edit(string id)
+    {
+        var giangVien = _context.GiangVien_CT(id);
+        if (giangVien == null)
+        {
+            return NotFound();
+        }
+        string? taiKhoan = await LayTenTaiKhoanAsync(giangVien.UserId);
+        return View("Form", GiangVienFormViewModel.From(giangVien, taiKhoan));
+    }
+
+    // POST: GiangVien/Edit/5
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(string id, GiangVienFormViewModel vm)
+    {
+        vm.MaGV = id;
+        vm.LaSua = true;
+        var cu = _context.GiangVien_CT(id);
+        if (cu != null)
+        {
+            vm.TaiKhoan = await LayTenTaiKhoanAsync(cu.UserId);
+        }
+        if (!ModelState.IsValid)
+        {
+            return View("Form", vm);
+        }
+        try
+        {
+            _context.GiangVien_Sua(vm.ToEntity());
+            TempData["ThongBao"] = $"Đã cập nhật giảng viên {id}.";
+            return RedirectToAction("Index");
+        }
+        catch (SqlException ex)
+        {
+            ModelState.AddModelError("", ex.Message);
+            return View("Form", vm);
+        }
+    }
+
+    // POST: GiangVien/Delete/5
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(string id)
+    {
+        var giangVien = _context.GiangVien_CT(id);
+        try
+        {
+            _context.GiangVien_Xoa(id);
+        }
+        catch (SqlException ex)
+        {
+            TempData["Loi"] = ex.Message;
+            return RedirectToAction("Index");
+        }
+
+        // Xóa luôn tài khoản đăng nhập của giảng viên (nếu có)
+        if (giangVien != null && giangVien.UserId != null)
+        {
+            var user = await _userManager.FindByIdAsync(giangVien.UserId);
+            if (user != null)
+            {
+                await _userManager.DeleteAsync(user);
+            }
+        }
+        TempData["ThongBao"] = $"Đã xóa giảng viên {id}.";
+        return RedirectToAction("Index");
+    }
+
+    // Tạo tài khoản đăng nhập vai trò Giảng viên và gắn vào giảng viên
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> TaoTaiKhoan(string id)
+    {
+        var giangVien = _context.GiangVien_CT(id);
+        if (giangVien == null)
+        {
+            return NotFound();
+        }
+        // UserId trỏ tới tài khoản không còn tồn tại (vd dữ liệu mẫu) thì coi như chưa có
+        if (await LayTenTaiKhoanAsync(giangVien.UserId) != null)
+        {
+            TempData["Loi"] = $"Giảng viên {id} đã có tài khoản.";
+            return RedirectToAction("Edit", new { id });
+        }
+        if (string.IsNullOrWhiteSpace(giangVien.Email))
+        {
+            TempData["Loi"] = "Giảng viên chưa có email, nhập email trước rồi mới tạo tài khoản (mật khẩu ban đầu là email).";
+            return RedirectToAction("Edit", new { id });
+        }
+
+        // Tên đăng nhập = MaGV, mật khẩu ban đầu = email giảng viên (phải đổi ở lần đăng nhập đầu)
+        var user = new IdentityUser();
+        user.UserName = giangVien.MaGV;
+        user.Email = giangVien.Email;
+        user.EmailConfirmed = true;
+        var ketQua = await _userManager.CreateAsync(user);
+        if (!ketQua.Succeeded)
+        {
+            TempData["Loi"] = string.Join(" ", ketQua.Errors.Select(e => e.Description));
+            return RedirectToAction("Edit", new { id });
+        }
+        await MatKhauMacDinh.DatVeEmailAsync(_userManager, user, giangVien.Email);
+        await _userManager.AddToRoleAsync(user, VaiTro.GiangVien);
+        _context.GiangVien_GanTaiKhoan(giangVien.MaGV, user.Id);
+
+        TempData["ThongBao"] = $"Đã tạo tài khoản {giangVien.MaGV}. Mật khẩu ban đầu là email giảng viên.";
+        return RedirectToAction("Edit", new { id });
+    }
+
+    // Trả về tên đăng nhập của tài khoản, null nếu chưa có tài khoản
+    private async Task<string?> LayTenTaiKhoanAsync(string? userId)
+    {
+        if (userId == null)
+        {
+            return null;
+        }
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return null;
+        }
+        return user.UserName;
     }
 }

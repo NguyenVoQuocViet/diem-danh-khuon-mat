@@ -42,25 +42,13 @@
     <h2 class="section">Tài khoản đăng nhập</h2>
     @if (Model.TaiKhoan is not null)
     {
-        <p class="text-muted">Đã liên kết với <span class="mono">@Model.TaiKhoan</span> (vai trò Giảng viên).</p>
+        <p class="text-muted">Đã có tài khoản, tên đăng nhập <span class="mono">@Model.TaiKhoan</span> (vai trò Giảng viên).</p>
     }
     else
     {
-        <p class="text-muted mb-2">Chưa có tài khoản. Tạo tài khoản vai trò Giảng viên và liên kết với hồ sơ này.</p>
-        <form asp-action="TaoTaiKhoan" method="post" class="form-panel" autocomplete="off">
-            <input type="hidden" name="MaGV" value="@Model.MaGV" />
-            <div class="row g-3">
-                <div class="col-sm-7">
-                    <label class="form-label" for="tkEmail">Email đăng nhập</label>
-                    <input id="tkEmail" name="Email" class="form-control mono" value="@Model.Email" required />
-                </div>
-                <div class="col-sm-5">
-                    <label class="form-label" for="tkMatKhau">Mật khẩu ban đầu</label>
-                    <input id="tkMatKhau" name="MatKhau" type="password" class="form-control" minlength="8" required autocomplete="new-password" />
-                    <div class="form-text">Tối thiểu 8 ký tự, có chữ hoa, chữ thường, số, ký tự đặc biệt.</div>
-                </div>
-            </div>
-            <div class="form-actions"><button type="submit" class="btn btn-outline-secondary">Tạo tài khoản</button></div>
+        <p class="text-muted mb-2">Chưa có tài khoản. Tạo tài khoản với tên đăng nhập <span class="mono">@Model.MaGV</span>, mật khẩu ban đầu là email giảng viên (viết thường); giảng viên phải đổi mật khẩu ở lần đăng nhập đầu.</p>
+        <form asp-action="TaoTaiKhoan" asp-route-id="@Model.MaGV" method="post">
+            <button type="submit" class="btn btn-outline-secondary">Tạo tài khoản</button>
         </form>
     }
 }

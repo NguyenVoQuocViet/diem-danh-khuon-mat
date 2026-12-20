@@ -11,7 +11,7 @@ namespace WebDiemDanhKhuonMat.Models.Entities;
 public partial class GiangVien
 {
     [Key]
-    [StringLength(10)]
+    [StringLength(8)]
     [Unicode(false)]
     public string MaGV { get; set; } = null!;
 

@@ -23,17 +23,17 @@
         </div>
         <div class="col-12">
             <label asp-for="MaHP" class="form-label"></label>
-            <select asp-for="MaHP" asp-items="Model.DsHocPhan" class="form-select"><option value="">— Chọn học phần —</option></select>
+            <select asp-for="MaHP" asp-items="ViewBag.HocPhans" class="form-select"><option value="">— Chọn học phần —</option></select>
             <span asp-validation-for="MaHP"></span>
         </div>
         <div class="col-sm-7">
             <label asp-for="MaGV" class="form-label"></label>
-            <select asp-for="MaGV" asp-items="Model.DsGiangVien" class="form-select"><option value="">— Chọn giảng viên —</option></select>
+            <select asp-for="MaGV" asp-items="ViewBag.GiangViens" class="form-select"><option value="">— Chọn giảng viên —</option></select>
             <span asp-validation-for="MaGV"></span>
         </div>
         <div class="col-sm-5">
             <label asp-for="MaPhong" class="form-label"></label>
-            <select asp-for="MaPhong" asp-items="Model.DsPhong" class="form-select"><option value="">— Chưa xếp phòng —</option></select>
+            <select asp-for="MaPhong" asp-items="ViewBag.Phongs" class="form-select"><option value="">— Chưa xếp phòng —</option></select>
         </div>
         <div class="col-sm-4">
             <label asp-for="Thu" class="form-label"></label>

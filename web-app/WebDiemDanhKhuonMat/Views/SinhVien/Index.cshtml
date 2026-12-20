@@ -1,7 +1,7 @@
 @model WebDiemDanhKhuonMat.Models.ViewModels.PagedResult<WebDiemDanhKhuonMat.Models.Entities.SinhVien>
 @{
     ViewData["Title"] = "Sinh viên";
-    var dsMaLop = (IReadOnlyList<string>)ViewData["DsMaLop"]!;
+    var dsMaLop = (List<string>)ViewData["DsMaLop"]!;
     Model.BoLoc.TryGetValue("maLop", out var maLop);
 }
 <div class="page-head">
@@ -30,7 +30,7 @@
     else
     {
         <table class="table table-hover">
-            <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Email</th><th>Lớp</th><th>Ngày sinh</th><th>Sinh trắc</th><th></th></tr></thead>
+            <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Email</th><th>Lớp</th><th>Ngày sinh</th><th>Sinh trắc</th><th class="num">Khuôn mặt</th><th></th></tr></thead>
             <tbody>
                 @foreach (var s in Model.Items)
                 {
@@ -41,6 +41,7 @@
                         <td class="mono">@s.MaLop</td>
                         <td class="mono">@s.NgaySinh?.ToString("dd/MM/yyyy")</td>
                         <td>@if (s.DongYSinhTrac) { <span class="tag tag-ok">Đồng ý</span> } else { <span class="tag">Chưa</span> }</td>
+                        <td class="num"><a asp-action="KhuonMat" asp-route-id="@s.MaSV" class="mono">@s.SoAnhMau/@ViewBag.SoAnhToiDa</a></td>
                         <td class="actions">
                             <a asp-action="Edit" asp-route-id="@s.MaSV">Sửa</a>
                             <form asp-action="Delete" asp-route-id="@s.MaSV" method="post" class="d-inline" onsubmit="return confirm('Xóa sinh viên @s.MaSV? Dữ liệu khuôn mặt cũng bị xóa.')">

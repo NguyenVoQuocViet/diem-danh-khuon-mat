@@ -1,49 +1,55 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebDiemDanhKhuonMat.Data;
 using WebDiemDanhKhuonMat.Models.ViewModels;
 using WebDiemDanhKhuonMat.Security;
-using WebDiemDanhKhuonMat.Services;
 
 namespace WebDiemDanhKhuonMat.Controllers;
 
-/// <summary>Khu vực giảng viên: chỉ role GiangVien, chỉ thấy lớp mình phụ trách.</summary>
+// Khu vực giảng viên: chỉ thấy các lớp mình phụ trách
 [Authorize(Roles = VaiTro.GiangVien)]
 public class GiangDayController : Controller
 {
-    private readonly ICurrentUserService _currentUser;
-    private readonly ILopHocPhanService _lopHocPhan;
-    private readonly ISinhVienService _sinhVien;
+    private readonly AppDbContext _db;
 
-    public GiangDayController(ICurrentUserService currentUser, ILopHocPhanService lopHocPhan, ISinhVienService sinhVien)
+    public GiangDayController(AppDbContext db)
     {
-        _currentUser = currentUser;
-        _lopHocPhan = lopHocPhan;
-        _sinhVien = sinhVien;
+        _db = db;
     }
 
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public IActionResult Index()
     {
-        var gv = await _currentUser.GetGiangVienAsync(ct);
-        if (gv is null) return View("ChuaLienKet");
-
-        ViewData["HoTen"] = gv.HoTen;
-        return View(await _lopHocPhan.GetByGiangVienAsync(gv.MaGV, ct));
-    }
-
-    public async Task<IActionResult> ChiTiet(string id, CancellationToken ct)
-    {
-        var gv = await _currentUser.GetGiangVienAsync(ct);
-        if (gv is null) return View("ChuaLienKet");
-
-        var lop = await _lopHocPhan.GetTomTatAsync(id, ct);
-        if (lop is null) return NotFound();
-        if (lop.MaGV != gv.MaGV) return Forbid(); // lớp của giảng viên khác
-
-        return View("~/Views/LopHocPhan/ChiTiet.cshtml", new LopHocPhanChiTietViewModel
+        var giangVien = _db.GiangVien_TheoTaiKhoan(User.FindFirstValue(ClaimTypes.NameIdentifier));
+        if (giangVien == null)
         {
-            Lop = lop,
-            SinhViens = await _sinhVien.GetByLopHocPhanAsync(id, ct),
-            ChoPhepGhiDanh = false,
-        });
+            return View("ChuaLienKet");
+        }
+        ViewData["HoTen"] = giangVien.HoTen;
+        return View(_db.LopHocPhan_DS(null, null, giangVien.MaGV));
+    }
+
+    public IActionResult ChiTiet(string id)
+    {
+        var giangVien = _db.GiangVien_TheoTaiKhoan(User.FindFirstValue(ClaimTypes.NameIdentifier));
+        if (giangVien == null)
+        {
+            return View("ChuaLienKet");
+        }
+        var lop = _db.LopHocPhan_CT(id);
+        if (lop == null)
+        {
+            return NotFound();
+        }
+        if (lop.MaGV != giangVien.MaGV)
+        {
+            return Forbid();   // lớp của giảng viên khác
+        }
+
+        var vm = new LopHocPhanChiTietViewModel();
+        vm.Lop = lop;
+        vm.SinhViens = _db.DangKyHoc_DS(id);
+        vm.ChoPhepGhiDanh = false;
+        return View("~/Views/LopHocPhan/ChiTiet.cshtml", vm);
     }
 }

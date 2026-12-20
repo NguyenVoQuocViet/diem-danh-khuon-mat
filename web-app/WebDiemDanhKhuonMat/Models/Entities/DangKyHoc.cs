@@ -15,7 +15,7 @@ public partial class DangKyHoc
     [Unicode(false)]
     public string MaLHP { get; set; } = null!;
 
-    [StringLength(10)]
+    [StringLength(8)]
     [Unicode(false)]
     public string MaSV { get; set; } = null!;
 

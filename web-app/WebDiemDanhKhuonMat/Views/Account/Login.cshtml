@@ -12,18 +12,21 @@
             <div asp-validation-summary="ModelOnly" class="notice notice-err" role="alert"></div>
 
             <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
-                <span asp-validation-for="Email"></span>
+                <label asp-for="TenDangNhap" class="form-label"></label>
+                <input asp-for="TenDangNhap" class="form-control mono" autocomplete="username" placeholder="Mã GV hoặc mã SV" autofocus />
+                <span asp-validation-for="TenDangNhap"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="MatKhau" class="form-label"></label>
                 <input asp-for="MatKhau" class="form-control" autocomplete="current-password" />
                 <span asp-validation-for="MatKhau"></span>
             </div>
-            <div class="form-check mb-4">
-                <input asp-for="GhiNho" class="form-check-input" />
-                <label asp-for="GhiNho" class="form-check-label"></label>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check m-0">
+                    <input asp-for="GhiNho" class="form-check-input" />
+                    <label asp-for="GhiNho" class="form-check-label"></label>
+                </div>
+                <a asp-action="QuenMatKhau" style="font-size:13px">Quên mật khẩu?</a>
             </div>
             <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
         </form>

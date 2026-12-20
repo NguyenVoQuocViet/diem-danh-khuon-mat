@@ -46,9 +46,6 @@ public class LopHocPhanFormViewModel : IValidatableObject
 
     public bool LaSua { get; set; }
 
-    [ValidateNever] public IEnumerable<SelectListItem> DsHocPhan { get; set; } = [];
-    [ValidateNever] public IEnumerable<SelectListItem> DsGiangVien { get; set; } = [];
-    [ValidateNever] public IEnumerable<SelectListItem> DsPhong { get; set; } = [];
 
     public static readonly IReadOnlyList<SelectListItem> DsThu =
     [

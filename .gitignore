@@ -65,6 +65,7 @@ weights/
 # ---------- Dữ liệu khuôn mặt: không lưu ảnh gốc ----------
 uploads/
 anh-tam/
+anh/
 
 # ---------- Tài liệu ----------
 # Bài giảng các môn (PDF của giảng viên, ~89 MB) — chỉ dùng tham khảo cá nhân
@@ -85,3 +86,6 @@ Desktop.ini
 # ---------- Claude Code: cấu hình máy cá nhân ----------
 .claude/settings.local.json
 CLAUDE.md
+
+# Ảnh khuôn mặt dùng để đo FAR/FRR (dữ liệu cá nhân, không đưa lên repo)
+ai-service/du_lieu_do/

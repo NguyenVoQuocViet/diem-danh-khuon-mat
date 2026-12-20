@@ -62,7 +62,7 @@
                             }
                         </ul>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center gap-3 py-2">
-                            <span class="mono text-muted" style="font-size:12px">@User.Identity.Name</span>
+                            <a asp-controller="Account" asp-action="DoiMatKhau" class="text-muted" style="font-size:13px" title="@User.Identity.Name · Đổi mật khẩu">@WebDiemDanhKhuonMat.Security.TaoThongTinDangNhap.TenHienThi(User)</a>
                             <button type="submit" class="btn btn-outline-secondary">Đăng xuất</button>
                         </form>
                     </div>

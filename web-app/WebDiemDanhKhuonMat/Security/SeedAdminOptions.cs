@@ -8,6 +8,7 @@ public sealed class SeedAdminOptions
 {
     public const string Section = "SeedAdmin";
 
+    public string UserName { get; set; } = "admin";   // tên đăng nhập của Admin
     public string Email { get; set; } = "";
     public string? Password { get; set; }
 }

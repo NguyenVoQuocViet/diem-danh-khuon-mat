@@ -1,8 +1,8 @@
-@model IReadOnlyList<WebDiemDanhKhuonMat.Models.Entities.CauHinh>
+@model List<WebDiemDanhKhuonMat.Models.Entities.CauHinh>
 @{
     ViewData["Title"] = "Cấu hình";
 }
-<div class="page-head"><h1>Cấu hình hệ thống</h1><span class="label">Bảng CauHinh</span></div>
+<div class="page-head"><div><div class="label mb-1">Bảng CauHinh</div><h1>Cấu hình hệ thống</h1></div><a asp-action="KiemTraNhanDien" class="btn btn-outline-secondary">Kiểm tra dịch vụ nhận diện</a></div>
 <div class="table-wrap">
     <table class="table">
         <thead><tr><th>Khóa</th><th>Giá trị</th><th>Mô tả</th></tr></thead>

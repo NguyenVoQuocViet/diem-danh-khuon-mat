@@ -4,7 +4,7 @@
     var l = Model.Lop;
     var b = Model.Buoi;
     var choSua = b.TrangThai != TrangThaiBuoi.ChuaMo;
-    ViewData["Title"] = $"Điểm danh {b.Ngay:dd/MM/yyyy} — {l.MaLHP}";
+    ViewData["Title"] = $"Điểm danh {b.Ngay:dd/MM/yyyy} {b.GioBatDau:HH:mm} — {l.MaLHP}";
     string LinkLoc(string? loc) => Url.Action("Buoi", new { id = b.MaBuoi, loc })!;
     string ClsLoc(string? loc) => (Model.Loc ?? "") == (loc ?? "") ? "chip active" : "chip";
     var tenSua = new[] { TrangThaiDiemDanh.CoMat, TrangThaiDiemDanh.Tre, TrangThaiDiemDanh.Vang, TrangThaiDiemDanh.CoPhep };
@@ -14,7 +14,7 @@
 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
     <div class="d-flex align-items-center gap-3">
         <a asp-action="Lop" asp-route-id="@l.MaLHP" class="text-muted" style="font-size:13px">← Các buổi</a>
-        <h2 class="m-0" style="font-size:16px;font-weight:600">Buổi <span class="mono">@b.Ngay.ToString("dd/MM/yyyy")</span></h2>
+        <h2 class="m-0" style="font-size:16px;font-weight:600">Buổi <span class="mono">@b.Ngay.ToString("dd/MM/yyyy") · @b.GioBatDau.ToString("HH:mm")</span></h2>
         <span class="@(b.TrangThai == TrangThaiBuoi.DangMo ? "tag tag-accent" : "tag")">@TrangThaiBuoi.TenHienThi(b.TrangThai)</span>
     </div>
     <div class="d-flex gap-2">
@@ -54,6 +54,76 @@ else if (Model.Dem(TrangThaiDiemDanh.CanXacNhan) > 0)
     <div class="notice notice-accent">
         Có <strong>@Model.Dem(TrangThaiDiemDanh.CanXacNhan)</strong> kết quả nhận diện chưa chắc chắn cần duyệt.
         <a href="@LinkLoc(TrangThaiDiemDanh.CanXacNhan)">Xem các dòng cần xác nhận</a>
+    </div>
+}
+
+@if (b.TrangThai == TrangThaiBuoi.DangMo)
+{
+    <form id="formNhanDien" asp-action="NhanDienAnh" asp-route-id="@b.MaBuoi" method="post" enctype="multipart/form-data"
+          class="toolbar mb-3">
+        <label for="anhDiemDanh" class="label m-0">Điểm danh từ ảnh</label>
+        <input id="anhDiemDanh" name="anh" type="file" accept="image/jpeg,image/png" class="form-control" required />
+        <button type="submit" class="btn btn-primary">Nhận diện</button>
+    </form>
+
+    @* Điểm danh bằng camera: gửi lần lượt từng khung hình, máy chủ bỏ phiếu k/n khung *@
+    <div id="khuCamera" class="mb-4" data-url="@Url.Action("NhanDienKhung", new { id = b.MaBuoi })">
+        @Html.AntiForgeryToken()
+        <div class="toolbar mb-2">
+            <span class="label m-0">Điểm danh bằng camera</span>
+            <button type="button" id="nutBatCamera" class="btn btn-outline-secondary">Bật camera</button>
+            <button type="button" id="nutDungCamera" class="btn btn-outline-secondary" style="display:none">Dừng</button>
+            <span id="trangThaiCamera" class="text-muted mono"></span>
+        </div>
+        <div class="d-flex flex-wrap gap-3" id="manHinhCamera" style="display:none !important">
+            <div>
+                <div class="label mb-1">Camera</div>
+                <video id="videoCamera" autoplay playsinline muted style="width:480px; max-width:100%; border:1px solid var(--line); border-radius:var(--radius)"></video>
+            </div>
+            <div>
+                <div class="label mb-1">Khung vừa xét</div>
+                <canvas id="khungVuaXet" style="width:480px; max-width:100%; border:1px solid var(--line); border-radius:var(--radius)"></canvas>
+            </div>
+        </div>
+        <ul id="nhatKyCamera" class="mt-2 mb-0" style="font-size:13px"></ul>
+    </div>
+}
+
+@if (Model.KetQuaNhanDien != null)
+{
+    <div class="label mb-2">Kết quả nhận diện ảnh vừa gửi · <span class="mono">@Model.KetQuaNhanDien.Count</span> khuôn mặt</div>
+    <canvas id="anhKetQua" class="mb-3" style="display:none; max-width:100%; border:1px solid var(--line); border-radius:var(--radius)"></canvas>
+    <div class="table-wrap mb-4">
+        @if (Model.KetQuaNhanDien.Count == 0)
+        {
+            <div class="empty">Không tìm thấy khuôn mặt nào đạt chuẩn (đủ rõ, đủ lớn, nhìn thẳng).</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th class="num">#</th><th>Khung (x, y, rộng, cao)</th><th>Sinh viên</th><th class="num">Top1</th><th class="num">Top2</th><th>Kết quả</th><th>Ghi chú</th></tr></thead>
+                <tbody>
+                    @foreach (var k in Model.KetQuaNhanDien)
+                    {
+                        string tenKetQua = "Lỗi";
+                        string css = "tag tag-err";
+                        if (k.KetQua == "GhiNhanTuDong") { tenKetQua = "Đã ghi nhận"; css = "tag tag-ok"; }
+                        else if (k.KetQua == "CanXacNhan") { tenKetQua = "Cần xác nhận"; css = "tag tag-accent"; }
+                        else if (k.KetQua == "BoQua") { tenKetQua = "Không xác định"; css = "tag"; }
+                        else if (k.KetQua == "TrungNguoi") { tenKetQua = "Trùng người"; css = "tag"; }
+                        <tr>
+                            <td class="num mono">@k.SoThuTu</td>
+                            <td class="mono text-muted">@string.Join(", ", k.Bbox)</td>
+                            <td>@if (k.MaSV != null) { <span class="mono">@k.MaSV</span> @k.HoTen } else { <span class="text-muted">—</span> }</td>
+                            <td class="num">@k.Top1.ToString("0.000")</td>
+                            <td class="num">@k.Top2.ToString("0.000")</td>
+                            <td><span class="@css">@tenKetQua</span></td>
+                            <td class="text-muted">@k.GhiChu</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
     </div>
 }
 
@@ -153,3 +223,220 @@ else if (Model.Dem(TrangThaiDiemDanh.CanXacNhan) > 0)
         </table>
     }
 </div>
+
+@section Scripts {
+<script>
+    // Điểm danh bằng camera. Vòng lặp: chụp 1 khung -> gửi -> chờ kết quả -> vẽ khung -> chụp khung tiếp.
+    // Không gửi chồng nhiều khung cùng lúc (máy chủ nhận diện mất vài giây mỗi khung).
+    // Ảnh chỉ nằm trong bộ nhớ trình duyệt, gửi đi rồi bỏ; máy chủ cũng không lưu.
+    (function () {
+        const khu = document.getElementById("khuCamera");
+        if (!khu) return;
+        const nutBat = document.getElementById("nutBatCamera");
+        const nutDung = document.getElementById("nutDungCamera");
+        const trangThai = document.getElementById("trangThaiCamera");
+        const manHinh = document.getElementById("manHinhCamera");
+        const video = document.getElementById("videoCamera");
+        const khungVe = document.getElementById("khungVuaXet");
+        const nhatKy = document.getElementById("nhatKyCamera");
+        const token = khu.querySelector("input[name=__RequestVerificationToken]").value;
+        const css = getComputedStyle(document.documentElement);
+        const mau = {
+            GhiNhanTuDong: css.getPropertyValue("--ok").trim(),
+            CanXacNhan: css.getPropertyValue("--accent").trim(),
+            DangXet: "#2F6FDE"
+        };
+
+        let luong = null;       // luồng camera
+        let dangChay = false;
+        let laKhungDau = true;  // khung đầu tiên: máy chủ xóa phiếu cũ của buổi
+        let coGhiMoi = false;
+
+        nutBat.addEventListener("click", async function () {
+            try {
+                luong = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
+            } catch (loi) {
+                trangThai.textContent = "Không mở được camera: " + loi.message;
+                return;
+            }
+            video.srcObject = luong;
+            manHinh.style.removeProperty("display");
+            manHinh.style.display = "flex";
+            nutBat.style.display = "none";
+            nutDung.style.display = "";
+            dangChay = true;
+            laKhungDau = true;
+            video.onloadedmetadata = function () { guiKhung(); };
+        });
+
+        nutDung.addEventListener("click", function () {
+            dungCamera("Đã dừng.");
+            if (coGhiMoi) location.reload();   // tải lại để bảng điểm danh cập nhật
+        });
+
+        function dungCamera(loiNhan) {
+            dangChay = false;
+            if (luong) luong.getTracks().forEach(function (t) { t.stop(); });
+            luong = null;
+            nutBat.style.display = "";
+            nutDung.style.display = "none";
+            trangThai.textContent = loiNhan;
+        }
+
+        function guiKhung() {
+            if (!dangChay) return;
+            // Chụp khung hiện tại, thu nhỏ cạnh dài còn 960px
+            const tiLe = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
+            const c = document.createElement("canvas");
+            c.width = Math.round(video.videoWidth * tiLe);
+            c.height = Math.round(video.videoHeight * tiLe);
+            c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+            trangThai.textContent = "Đang nhận diện…";
+            const batDau = Date.now();
+
+            c.toBlob(async function (anh) {
+                const duLieu = new FormData();
+                duLieu.append("khung", anh, "khung.jpg");
+                duLieu.append("batDau", laKhungDau ? "true" : "false");
+                duLieu.append("__RequestVerificationToken", token);
+                laKhungDau = false;
+
+                let kq;
+                try {
+                    const tl = await fetch(khu.dataset.url, { method: "POST", body: duLieu });
+                    kq = await tl.json();
+                } catch (loi) {
+                    dungCamera("Lỗi gửi khung hình: " + loi.message);
+                    return;
+                }
+                if (!dangChay) return;
+                const giay = ((Date.now() - batDau) / 1000).toFixed(1);
+
+                if (kq.loi) {
+                    trangThai.textContent = kq.loi;
+                    if (kq.dung) { dungCamera(kq.loi); return; }
+                } else {
+                    trangThai.textContent = "Khung " + kq.soKhung + "/" + kq.n + " · " + kq.khuonMats.length + " khuôn mặt · " + giay + " giây";
+                    veKhung(c, kq.khuonMats);
+                    kq.ghiMoi.forEach(function (dong) {
+                        const li = document.createElement("li");
+                        li.textContent = new Date().toLocaleTimeString() + " — " + dong;
+                        nhatKy.prepend(li);
+                        coGhiMoi = true;
+                    });
+                }
+                guiKhung();   // khung tiếp theo
+            }, "image/jpeg", 0.9);
+        }
+
+        // Vẽ khung các khuôn mặt lên đúng khung hình đã gửi (tọa độ trả về theo ảnh gửi đi)
+        function veKhung(anh, khuonMats) {
+            khungVe.width = anh.width;
+            khungVe.height = anh.height;
+            const g = khungVe.getContext("2d");
+            g.drawImage(anh, 0, 0);
+            const net = Math.max(2, Math.round(anh.width / 300));
+            g.font = (net * 6) + "px 'JetBrains Mono', monospace";
+            khuonMats.forEach(function (k) {
+                const x = k.bbox[0], y = k.bbox[1], w = k.bbox[2], h = k.bbox[3];
+                const mauKhung = mau[k.ketQua] || "#888888";
+                g.lineWidth = net;
+                g.strokeStyle = mauKhung;
+                g.strokeRect(x, y, w, h);
+                let nhan = k.maSV ? k.maSV : "?";
+                if (k.ketQua === "DangXet") nhan += " " + k.ghiChu;     // số khung đã khớp chắc chắn / k
+                if (k.ketQua === "CanXacNhan") nhan += " cần xác nhận";
+                if (k.ketQua === "GhiNhanTuDong") nhan += " ✓";
+                const cao = net * 8;
+                const yNhan = (y - cao < 0) ? y : y - cao;
+                g.fillStyle = mauKhung;
+                g.fillRect(x - net / 2, yNhan, g.measureText(nhan).width + net * 3, cao);
+                g.fillStyle = "#FFFFFF";
+                g.fillText(nhan, x + net, yNhan + cao - net * 2);
+            });
+        }
+    })();
+
+    // Vẽ khung các khuôn mặt lên ảnh vừa gửi.
+    // Ảnh KHÔNG lưu ở máy chủ: trước khi gửi, trình duyệt giữ một bản thu nhỏ trong sessionStorage của tab này,
+    // sau khi trang kết quả hiện ra thì vẽ lên canvas rồi xóa ngay.
+    (function () {
+        const khoa = "anhDiemDanh_@b.MaBuoi";
+
+        const form = document.getElementById("formNhanDien");
+        if (form) {
+            form.addEventListener("submit", function (e) {
+                const nut = form.querySelector("button");
+                const file = form.querySelector("input[type=file]").files[0];
+                if (!file || form.dataset.daXuLy) return;   // để trình duyệt tự gửi
+                e.preventDefault();
+                nut.disabled = true;
+                nut.textContent = "Đang nhận diện…";
+
+                const img = new Image();
+                img.onload = function () {
+                    // Thu nhỏ còn cạnh dài 1280px cho vừa sessionStorage
+                    const tiLe = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+                    const c = document.createElement("canvas");
+                    c.width = Math.round(img.naturalWidth * tiLe);
+                    c.height = Math.round(img.naturalHeight * tiLe);
+                    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                    try {
+                        sessionStorage.setItem(khoa, JSON.stringify({
+                            src: c.toDataURL("image/jpeg", 0.85),
+                            rong: img.naturalWidth       // chiều rộng ảnh gốc, để đổi tọa độ khung
+                        }));
+                    } catch (loi) { /* hết chỗ thì thôi không vẽ */ }
+                    URL.revokeObjectURL(img.src);
+                    form.dataset.daXuLy = "1";
+                    form.submit();
+                };
+                img.onerror = function () { form.dataset.daXuLy = "1"; form.submit(); };
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        const canvas = document.getElementById("anhKetQua");
+        const duLieu = sessionStorage.getItem(khoa);
+        sessionStorage.removeItem(khoa);
+        if (!canvas || !duLieu) return;
+
+        const ketQua = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.KetQuaNhanDien ?? new List<WebDiemDanhKhuonMat.Models.Dtos.KetQuaKhuonMatDto>()));
+        const anh = JSON.parse(duLieu);
+        const css = getComputedStyle(document.documentElement);
+        const mau = {
+            GhiNhanTuDong: css.getPropertyValue("--ok").trim(),
+            CanXacNhan: css.getPropertyValue("--accent").trim()
+        };
+
+        const img = new Image();
+        img.onload = function () {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const g = canvas.getContext("2d");
+            g.drawImage(img, 0, 0);
+            const tiLe = img.width / anh.rong;          // tọa độ ảnh gốc -> ảnh đang vẽ
+            const net = Math.max(2, Math.round(img.width / 400));
+            g.font = (net * 7) + "px 'JetBrains Mono', monospace";
+
+            ketQua.forEach(function (k) {
+                const x = k.Bbox[0] * tiLe, y = k.Bbox[1] * tiLe, w = k.Bbox[2] * tiLe, h = k.Bbox[3] * tiLe;
+                const mauKhung = mau[k.KetQua] || "#888888";   // xám: không xác định / trùng người / lỗi
+                g.lineWidth = net;
+                g.strokeStyle = mauKhung;
+                g.strokeRect(x, y, w, h);
+
+                const nhan = "#" + k.SoThuTu + (k.MaSV ? " " + k.MaSV : "");
+                const cao = net * 9;
+                const yNhan = (y - cao < 0) ? y : y - cao;   // sát mép trên thì đặt nhãn vào trong khung
+                g.fillStyle = mauKhung;
+                g.fillRect(x - net / 2, yNhan, g.measureText(nhan).width + net * 3, cao);
+                g.fillStyle = "#FFFFFF";
+                g.fillText(nhan, x + net, yNhan + cao - net * 2);
+            });
+            canvas.style.display = "block";
+        };
+        img.src = anh.src;
+    })();
+</script>
+}

@@ -8,7 +8,6 @@ GO
 -------------------------------------------------------------------------------
 DELETE FROM ThamDu;
 DELETE FROM SuKien;
-DELETE FROM ThoiTiet;
 DELETE FROM LichSuChinhSua;
 DELETE FROM DiemDanh;
 DELETE FROM Embedding;
@@ -41,8 +40,8 @@ GO
 
 -- UserId là Id tài khoản Identity minh họa (không có ràng buộc khóa ngoại ở CSDL)
 INSERT INTO GiangVien (MaGV, HoTen, Email, MaKhoa, UserId) VALUES
- ('GV001', N'Trần Viết Thi',  N'thitv@ntu.edu.vn',   'CNTT', N'U-GV001'),
- ('GV002', N'Lê Hoàng Thanh', N'thanhlh@ntu.edu.vn', 'CNTT', N'U-GV002');
+ ('10011001', N'Trần Viết Thi',  N'thitv@ntu.edu.vn',   'CNTT', N'U-10011001'),
+ ('10021002', N'Lê Hoàng Thanh', N'thanhlh@ntu.edu.vn', 'CNTT', N'U-10021002');
 GO
 
 INSERT INTO SinhVien (MaSV, HoTen, NgaySinh, Email, MaLop, UserId, DongYSinhTrac, NgayDongY) VALUES
@@ -59,11 +58,11 @@ GO
 -------------------------------------------------------------------------------
 -- 2) LỚP HỌC PHẦN + ĐĂNG KÝ HỌC
 -------------------------------------------------------------------------------
--- CT101.01: Cơ sở dữ liệu - GV001, phòng LAB-01, thứ 3, tiết 1, 3 tiết (buổi sáng)
--- CT201.01: Trí tuệ nhân tạo - GV002, phòng G3-01, thứ 5, tiết 7 (buổi chiều)
+-- CT101.01: Cơ sở dữ liệu - 10011001, phòng LAB-01, thứ 3, tiết 1, 3 tiết (buổi sáng)
+-- CT201.01: Trí tuệ nhân tạo - 10021002, phòng G3-01, thứ 5, tiết 7 (buổi chiều)
 INSERT INTO LopHocPhan (MaLHP, MaHP, MaGV, MaPhong, HocKy, Thu, TietBatDau, SoTiet) VALUES
- ('CT101.01', 'CT101', 'GV001', 'LAB-01', '2026.1', 3, 1, 3),
- ('CT201.01', 'CT201', 'GV002', 'G3-01',  '2026.1', 5, 7, 3);
+ ('CT101.01', 'CT101', '10011001', 'LAB-01', '2026.1', 3, 1, 3),
+ ('CT201.01', 'CT201', '10021002', 'G3-01',  '2026.1', 5, 7, 3);
 GO
 
 -- Lớp CT101.01: 7 sinh viên (66134515 chưa đồng ý sinh trắc nhưng vẫn đăng ký học)
@@ -133,27 +132,10 @@ INSERT INTO DiemDanh (MaBuoi, MaSV, ThoiGian, TrangThai, DoTuongDong, Nguon) VAL
 GO
 
 -------------------------------------------------------------------------------
--- 5) FACE EMBEDDING (giả lập)
---    Vector thật là embedding ArcFace 512 chiều đã mã hóa AES-256 (~2,1 KB).
---    Ở đây chỉ chèn chuỗi byte placeholder để minh họa cấu trúc. Mỗi SV đã đồng
---    ý sinh trắc có 5 bản ghi (5 tư thế: thẳng, trái, phải, ngẩng, cúi).
+-- 5) FACE EMBEDDING: không có dữ liệu mẫu.
+--    Vector phải là embedding ArcFace thật, mã hóa AES-256 bằng khóa của web,
+--    nên chỉ tạo được qua trang đăng ký khuôn mặt trên web.
 -------------------------------------------------------------------------------
-;WITH TuThe AS (
-    SELECT * FROM (VALUES
-        (1,0.95),(2,0.90),(3,0.91),(4,0.88),(5,0.89)
-    ) AS t(STT, ChatLuong)
-)
-INSERT INTO Embedding (MaSV, Vector, PhienBanMoHinh, DiemChatLuong, NgayTao)
-SELECT  sv.MaSV,
-        CONVERT(VARBINARY(MAX),
-            N'ENC::' + sv.MaSV + N'::poz' + CAST(t.STT AS NVARCHAR(2))),  -- placeholder
-        'ArcFace-r100-v1',
-        t.ChatLuong,
-        '2026-09-10T10:00:00'
-FROM    SinhVien sv
-        CROSS JOIN TuThe t
-WHERE   sv.DongYSinhTrac = 1;   -- chỉ SV đã đồng ý mới có dữ liệu sinh trắc
-GO
 
 -------------------------------------------------------------------------------
 -- 6) CẤU HÌNH NGƯỠNG (mục 2.4.3 - bảng tham số)
@@ -162,23 +144,17 @@ INSERT INTO CauHinh (Khoa, GiaTri, MoTa) VALUES
  ('T_thap',                  '0.32', N'Dưới ngưỡng này coi là không xác định (cosine)'),
  ('T_cao',                   '0.40', N'Từ ngưỡng này mới tự động ghi có mặt (cosine)'),
  ('delta',                   '0.08', N'Khoảng cách tối thiểu top1 - top2'),
- ('k_khung',                 '3',    N'Số khung hình cần khớp (k)'),
- ('n_khung',                 '5',    N'Tổng số khung hình xét (n)'),
+ ('k_khung',                 '2',    N'Số khung hình cần khớp (k)'),
+ ('n_khung',                 '3',    N'Tổng số khung hình xét (n)'),
  ('diem_tin_cay_phat_hien',  '0.90', N'Ngưỡng tin cậy RetinaFace'),
  ('kich_thuoc_mat_toi_thieu','80',   N'Kích thước mặt tối thiểu (px)'),
- ('phien_ban_mo_hinh', 'ArcFace-r100-v1', N'Phiên bản mô hình trích đặc trưng hiện hành');
+ ('phien_ban_mo_hinh', 'ArcFace-r100-v1', N'Phiên bản mô hình trích đặc trưng hiện hành'),
+ ('so_vector_mau',           '5',    N'Số vector mẫu (ảnh đăng ký) mỗi sinh viên');
 GO
 
 -------------------------------------------------------------------------------
 -- 7) DỮ LIỆU ỨNG DỤNG MỞ RỘNG (mục 2.7)
 -------------------------------------------------------------------------------
-INSERT INTO ThoiTiet (Ngay, LuongMua, NhietDo) VALUES
- ('2026-11-25',  0.0, 29.5),
- ('2026-11-27', 12.4, 26.0),
- ('2026-12-02', 45.8, 24.5),   -- ngày mưa lớn
- ('2026-12-09',  2.0, 28.0);
-GO
-
 INSERT INTO SuKien (TenSK, ThoiGian, DiaDiem) VALUES
  (N'Sinh hoạt công dân đầu khóa', '2026-12-15T08:00:00', N'Hội trường số 1'),
  (N'Hội thảo Trí tuệ nhân tạo',   '2026-12-20T14:00:00', N'Giảng đường G3-01');
@@ -196,7 +172,7 @@ GO
 -------------------------------------------------------------------------------
 DECLARE @B2b INT = (SELECT MaBuoi FROM BuoiHoc WHERE MaLHP='CT101.01' AND Ngay='2026-12-02');
 
-EXEC sp_set_session_context @key=N'NguoiSua',     @value=N'GV001';
+EXEC sp_set_session_context @key=N'NguoiSua',     @value=N'10011001';
 EXEC sp_set_session_context @key=N'LyDoChinhSua', @value=N'AI nhận diện chưa chắc chắn, giảng viên xác nhận có mặt';
 
 UPDATE DiemDanh
@@ -222,3 +198,4 @@ SELECT MaLS, MaBuoi, MaSV, TrangThaiCu, TrangThaiMoi, NguoiSua, LyDo FROM LichSu
 PRINT N'--- Thống kê chuyên cần lớp CT101.01 ---';
 EXEC sp_ThongKeChuyenCan @MaLHP = 'CT101.01';
 GO
+

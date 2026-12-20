@@ -7,7 +7,7 @@ public class SinhVienFormViewModel
 {
     [Display(Name = "Mã sinh viên")]
     [Required(ErrorMessage = "Nhập mã sinh viên.")]
-    [StringLength(10, ErrorMessage = "Tối đa {1} ký tự.")]
+    [StringLength(8, ErrorMessage = "Tối đa {1} ký tự.")]
     [RegularExpression(@"^[A-Za-z0-9]+$", ErrorMessage = "Chỉ gồm chữ và số.")]
     public string MaSV { get; set; } = "";
 
@@ -31,7 +31,7 @@ public class SinhVienFormViewModel
     [StringLength(20, ErrorMessage = "Tối đa {1} ký tự.")]
     public string? MaLop { get; set; }
 
-    // CK_SinhVien_DongY: service tự gán NgayDongY khi đánh dấu đồng ý.
+    // CK_SinhVien_DongY: AppDbContext tự gán NgayDongY khi đánh dấu đồng ý.
     [Display(Name = "Đã đồng ý thu thập dữ liệu khuôn mặt")]
     public bool DongYSinhTrac { get; set; }
 

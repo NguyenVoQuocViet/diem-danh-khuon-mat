@@ -7,10 +7,10 @@
 <partial name="_LopTabs" model="new LopTabsViewModel(l, TabLop.SinhVien)" />
 
 <div class="spec mb-4">
-    <div><div class="label">Giảng viên</div><div class="value">@l.TenGV</div></div>
+    <div><div class="label">Giảng viên</div><div class="value">@l.MaGVNavigation.HoTen</div></div>
     <div><div class="label">Lịch học</div><div class="value mono">@LichHoc.TenThu(l.Thu) · tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</div></div>
-    <div><div class="label">Phòng</div><div class="value">@(l.TenPhong ?? "Chưa xếp")</div></div>
-    <div><div class="label">Sĩ số</div><div class="value mono">@l.SoSinhVien@(l.SucChua is int sc ? $" / {sc}" : "")</div></div>
+    <div><div class="label">Phòng</div><div class="value">@(l.MaPhongNavigation?.TenPhong ?? "Chưa xếp")</div></div>
+    <div><div class="label">Sĩ số</div><div class="value mono">@l.SoSinhVien@(l.MaPhongNavigation?.SucChua is int sc ? $" / {sc}" : "")</div></div>
 </div>
 
 @if (Model.ChoPhepGhiDanh)

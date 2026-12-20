@@ -18,7 +18,7 @@ public partial class LopHocPhan
     [Unicode(false)]
     public string MaHP { get; set; } = null!;
 
-    [StringLength(10)]
+    [StringLength(8)]
     [Unicode(false)]
     public string MaGV { get; set; } = null!;
 
