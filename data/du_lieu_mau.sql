@@ -6,8 +6,6 @@ GO
 -------------------------------------------------------------------------------
 -- 0) XÓA DỮ LIỆU CŨ
 -------------------------------------------------------------------------------
-DELETE FROM ThamDu;
-DELETE FROM SuKien;
 DELETE FROM LichSuChinhSua;
 DELETE FROM DiemDanh;
 DELETE FROM Embedding;
@@ -153,20 +151,7 @@ INSERT INTO CauHinh (Khoa, GiaTri, MoTa) VALUES
 GO
 
 -------------------------------------------------------------------------------
--- 7) DỮ LIỆU ỨNG DỤNG MỞ RỘNG (mục 2.7)
--------------------------------------------------------------------------------
-INSERT INTO SuKien (TenSK, ThoiGian, DiaDiem) VALUES
- (N'Sinh hoạt công dân đầu khóa', '2026-12-15T08:00:00', N'Hội trường số 1'),
- (N'Hội thảo Trí tuệ nhân tạo',   '2026-12-20T14:00:00', N'Giảng đường G3-01');
-GO
-
-DECLARE @SK1 INT = (SELECT MIN(MaSK) FROM SuKien);
-INSERT INTO ThamDu (MaSK, MaSV) VALUES
- (@SK1,'66134510'),(@SK1,'66134511'),(@SK1,'66134513'),(@SK1,'66134516');
-GO
-
--------------------------------------------------------------------------------
--- 8) DEMO TRIGGER trg_DiemDanh_Update
+-- 7) DEMO TRIGGER trg_DiemDanh_Update
 --    Giảng viên sửa tay bản ghi CanXacNhan ở buổi 2 thành CoMat.
 --    SESSION_CONTEXT cung cấp người sửa + lý do để Trigger ghi LichSuChinhSua.
 -------------------------------------------------------------------------------
@@ -181,7 +166,7 @@ WHERE  MaBuoi = @B2b AND MaSV = '66134512';
 GO
 
 -------------------------------------------------------------------------------
--- 9) KIỂM TRA NHANH
+-- 8) KIỂM TRA NHANH
 -------------------------------------------------------------------------------
 PRINT N'--- Số dòng mỗi bảng ---';
 SELECT 'SinhVien' AS Bang, COUNT(*) AS SoDong FROM SinhVien

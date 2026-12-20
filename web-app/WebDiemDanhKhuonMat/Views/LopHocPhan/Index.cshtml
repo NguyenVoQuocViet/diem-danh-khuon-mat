@@ -3,52 +3,100 @@
     ViewData["Title"] = "Lớp học phần";
     var dsHocKy = (List<string>)ViewData["DsHocKy"]!;
     Model.BoLoc.TryGetValue("hocKy", out var hocKy);
+    bool dangLoc = !string.IsNullOrEmpty(Model.TuKhoa) || !string.IsNullOrEmpty(hocKy);
 }
 <div class="page-head">
-    <h1>Lớp học phần</h1>
-    <a asp-action="Create" class="btn btn-primary">Thêm lớp</a>
+    <div>
+        <h1>Lớp học phần</h1>
+        <div class="sub">Lớp, giảng viên phụ trách, lịch học và sĩ số so với sức chứa phòng. Chọn mã lớp để ghi danh và điểm danh.</div>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">@BieuTuong.Ve("plus")Thêm lớp</a>
 </div>
 
-<form method="get" class="toolbar" role="search">
-    <input name="q" value="@Model.TuKhoa" class="form-control" placeholder="Tìm mã lớp, học phần, giảng viên" aria-label="Tìm kiếm" />
-    <select name="hocKy" class="form-select" aria-label="Lọc theo học kỳ">
-        <option value="">Tất cả học kỳ</option>
-        @foreach (var h in dsHocKy) { <option value="@h" selected="@(h == hocKy)">@h</option> }
-    </select>
-    <button class="btn btn-outline-secondary" type="submit">Lọc</button>
-    @if (!string.IsNullOrEmpty(Model.TuKhoa) || !string.IsNullOrEmpty(hocKy)) { <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a> }
-</form>
-
-<div class="table-wrap">
-    @if (Model.Items.Count == 0)
+<div class="box">
+    <div class="box-head">
+        <form method="get" class="toolbar" role="search">
+            <div class="input-icon">
+                @BieuTuong.Ve("search")
+                <input name="q" value="@Model.TuKhoa" class="form-control" placeholder="Tìm mã lớp, tên học phần, giảng viên" aria-label="Tìm lớp học phần" />
+            </div>
+            <select name="hocKy" class="form-select @(string.IsNullOrEmpty(hocKy) ? "" : "is-filtered")" aria-label="Lọc theo học kỳ">
+                <option value="">Tất cả học kỳ</option>
+                @foreach (var h in dsHocKy) { <option value="@h" selected="@(h == hocKy)">Học kỳ @h</option> }
+            </select>
+            <button class="btn btn-outline-secondary" type="submit">Lọc</button>
+        </form>
+    </div>
+    @if (dangLoc)
     {
-        <div class="empty">Không có lớp học phần nào.</div>
+        <div class="filter-note">
+            Đang lọc
+            @if (!string.IsNullOrEmpty(Model.TuKhoa)) { <span>từ khóa <strong>“@Model.TuKhoa”</strong></span> }
+            @if (!string.IsNullOrEmpty(hocKy)) { <span>học kỳ <strong>@hocKy</strong></span> }
+            <a asp-action="Index">Xóa lọc</a>
+        </div>
     }
-    else
-    {
-        <table class="table table-hover">
-            <thead><tr><th>Mã lớp</th><th>Học phần</th><th>Giảng viên</th><th>Học kỳ</th><th>Lịch</th><th>Phòng</th><th class="num">Sĩ số</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var l in Model.Items)
-                {
-                    <tr>
-                        <td class="mono"><a asp-action="ChiTiet" asp-route-id="@l.MaLHP">@l.MaLHP</a></td>
-                        <td>@l.MaHPNavigation.TenHP</td>
-                        <td>@l.MaGVNavigation.HoTen</td>
-                        <td class="mono">@l.HocKy</td>
-                        <td class="mono">@LichHoc.TenThu(l.Thu) · tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</td>
-                        <td class="mono">@(l.MaPhong ?? "—")</td>
-                        <td class="num">@l.SoSinhVien@(l.MaPhongNavigation?.SucChua is int sc ? $"/{sc}" : "")</td>
-                        <td class="actions">
-                            <a asp-action="Edit" asp-route-id="@l.MaLHP">Sửa</a>
-                            <form asp-action="Delete" asp-route-id="@l.MaLHP" method="post" class="d-inline" onsubmit="return confirm('Xóa lớp @l.MaLHP và toàn bộ ghi danh?')">
-                                <button type="submit" class="btn-link-danger">Xóa</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+    <div class="table-wrap">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="empty">@BieuTuong.Ve("layers")@(dangLoc ? "Không có lớp nào khớp bộ lọc." : "Chưa có lớp học phần nào. Bấm “Thêm lớp” để tạo lớp đầu tiên.")</div>
+        }
+        else
+        {
+            <table class="table table-hover">
+                <thead><tr><th style="width:120px">Mã lớp</th><th>Học phần</th><th>Giảng viên</th><th style="width:90px">Học kỳ</th><th>Lịch học</th><th>Phòng</th><th style="width:150px">Sĩ số</th><th class="actions"><span class="visually-hidden">Thao tác</span></th></tr></thead>
+                <tbody>
+                    @foreach (var l in Model.Items)
+                    {
+                        // Sĩ số so với sức chứa phòng (nếu lớp đã có phòng)
+                        int sucChua = 0;
+                        if (l.MaPhongNavigation != null)
+                        {
+                            sucChua = l.MaPhongNavigation.SucChua;
+                        }
+                        int phanTram = 0;
+                        if (sucChua > 0)
+                        {
+                            phanTram = Math.Min(100, l.SoSinhVien * 100 / sucChua);
+                        }
+                        <tr>
+                            <td><a class="badge-ma" asp-action="ChiTiet" asp-route-id="@l.MaLHP">@l.MaLHP</a></td>
+                            <td class="cell-strong">@l.MaHPNavigation.TenHP</td>
+                            <td>@l.MaGVNavigation.HoTen</td>
+                            <td class="mono">@l.HocKy</td>
+                            <td class="nowrap">@LichHoc.TenThu(l.Thu)<span class="cell-sub">Tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</span></td>
+                            <td class="nowrap">
+                                @if (l.MaPhongNavigation != null) { @l.MaPhongNavigation.TenPhong<span class="cell-sub mono">@l.MaPhong</span> }
+                                else { <span class="text-subtle">Chưa xếp</span> }
+                            </td>
+                            <td>
+                                @if (sucChua > 0)
+                                {
+                                    <div class="progress-mini" title="@l.SoSinhVien sinh viên / @sucChua chỗ">
+                                        <div class="bar accent" role="progressbar" aria-valuenow="@l.SoSinhVien" aria-valuemin="0" aria-valuemax="@sucChua" aria-label="Sĩ số lớp @l.MaLHP"><span style="width:@phanTram%"></span></div>
+                                        <span class="val">@l.SoSinhVien/@sucChua</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="val mono">@l.SoSinhVien SV</span>
+                                }
+                            </td>
+                            <td class="actions">
+                                <div class="icon-actions">
+                                    <a class="icon-btn primary" asp-controller="DiemDanh" asp-action="Lop" asp-route-id="@l.MaLHP" aria-label="Buổi học và điểm danh lớp @l.MaLHP" data-bs-toggle="tooltip" title="Điểm danh">@BieuTuong.Ve("calendar-check")</a>
+                                    <a class="icon-btn" asp-action="Edit" asp-route-id="@l.MaLHP" aria-label="Sửa lớp @l.MaLHP" data-bs-toggle="tooltip" title="Sửa">@BieuTuong.Ve("pencil")</a>
+                                    <form asp-action="Delete" asp-route-id="@l.MaLHP" method="post" class="d-inline"
+                                          data-confirm-title="Xóa lớp học phần?" data-confirm="Xóa lớp @l.MaLHP và toàn bộ ghi danh của lớp." data-confirm-ok="Xóa lớp">
+                                        <button type="submit" class="icon-btn danger" aria-label="Xóa lớp @l.MaLHP" data-bs-toggle="tooltip" title="Xóa">@BieuTuong.Ve("trash")</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+    <div class="box-foot"><partial name="_PhanTrang" model="Model" /></div>
 </div>
-<partial name="_PhanTrang" model="Model" />

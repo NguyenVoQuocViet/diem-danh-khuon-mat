@@ -1,58 +1,67 @@
 @model WebDiemDanhKhuonMat.Models.ViewModels.ImportSinhVienViewModel
 @{
-    ViewData["Title"] = "Import sinh viên";
+    ViewData["Title"] = "Nhập sinh viên từ Excel";
     var kq = Model.KetQua;
 }
 <div class="page-head">
-    <div><div class="label mb-1">Sinh viên</div><h1>Import từ Excel</h1></div>
+    <div>
+        <a asp-action="Index" class="back">@BieuTuong.Ve("arrow-left")Sinh viên</a>
+        <h1>Nhập sinh viên từ Excel</h1>
+        <div class="sub">Thêm nhiều sinh viên một lần. Dòng hợp lệ được thêm, dòng lỗi được liệt kê để sửa.</div>
+    </div>
     <a asp-action="TaiFileMau" class="btn btn-outline-secondary">Tải file mẫu .xlsx</a>
 </div>
 
 <div class="row g-4">
-    <div class="col-lg-5">
-        <form asp-action="Import" method="post" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="notice notice-err"></div>
-            <label for="file" class="form-label">File .xlsx</label>
-            <input id="file" name="file" type="file" accept=".xlsx" class="form-control" required />
-            <div class="form-text">Tối đa 5 MB, 5.000 dòng. File chỉ được đọc trong bộ nhớ, không lưu lên máy chủ.</div>
-            <div class="form-actions"><button type="submit" class="btn btn-primary">Kiểm tra và import</button></div>
-        </form>
+    <div class="col-12 col-lg-5">
+        <div class="box">
+            <div class="box-head"><h2>Chọn file</h2></div>
+            <form asp-action="Import" method="post" enctype="multipart/form-data" class="box-body">
+                <div asp-validation-summary="ModelOnly" class="notice notice-err"></div>
+                <label for="file" class="form-label required">File .xlsx</label>
+                <input id="file" name="file" type="file" accept=".xlsx" class="form-control" required />
+                <div class="form-text">Tối đa 5 MB, 5.000 dòng. File chỉ được đọc trong bộ nhớ, không lưu lên máy chủ.</div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary">@BieuTuong.Ve("upload")Kiểm tra và nhập</button></div>
+            </form>
+        </div>
     </div>
-    <div class="col-lg-7">
-        <div class="label mb-2">Định dạng sheet đầu tiên · dòng 1 là tiêu đề</div>
-        <div class="table-wrap">
-            <table class="table">
-                <thead><tr><th>Cột</th><th>Bắt buộc</th><th>Quy tắc</th></tr></thead>
-                <tbody>
-                    <tr><td class="mono">MaSV</td><td>Có</td><td>≤ 8 ký tự, chữ/số; không trùng</td></tr>
-                    <tr><td class="mono">HoTen</td><td>Có</td><td>≤ 100 ký tự</td></tr>
-                    <tr><td class="mono">Email</td><td>Có</td><td>Email hợp lệ, ≤ 100 ký tự; không trùng</td></tr>
-                    <tr><td class="mono">MaLop</td><td>Không</td><td>≤ 20 ký tự</td></tr>
-                    <tr><td class="mono">NgaySinh</td><td>Không</td><td>Ô ngày Excel hoặc dd/MM/yyyy</td></tr>
-                </tbody>
-            </table>
+    <div class="col-12 col-lg-7">
+        <div class="box">
+            <div class="box-head"><h2>Định dạng file</h2><span class="hint">Sheet đầu tiên, dòng 1 là tiêu đề</span></div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Cột</th><th>Bắt buộc</th><th>Quy tắc</th></tr></thead>
+                    <tbody>
+                        <tr><td class="mono">MaSV</td><td>Có</td><td>Tối đa 8 ký tự, chữ hoặc số, không trùng</td></tr>
+                        <tr><td class="mono">HoTen</td><td>Có</td><td>Tối đa 100 ký tự</td></tr>
+                        <tr><td class="mono">Email</td><td>Có</td><td>Email hợp lệ, tối đa 100 ký tự, không trùng</td></tr>
+                        <tr><td class="mono">MaLop</td><td class="text-muted">Không</td><td>Tối đa 20 ký tự</td></tr>
+                        <tr><td class="mono">NgaySinh</td><td class="text-muted">Không</td><td>Ô ngày của Excel hoặc dd/MM/yyyy</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 
-@if (kq is not null)
+@if (kq != null)
 {
-    <h2 class="section">Kết quả @if (Model.TenFile is not null) { <span class="mono text-muted" style="font-weight:400">· @Model.TenFile</span> }</h2>
+    <h2 class="section">Kết quả @if (Model.TenFile != null) { <span class="count">@Model.TenFile</span> }</h2>
     <div class="spec mb-3">
         <div><div class="label">Số dòng dữ liệu</div><div class="value mono">@kq.TongSoDong</div></div>
-        <div><div class="label">Đã chèn</div><div class="value mono" style="color:var(--ok)">@kq.MaSVDaChen.Count</div></div>
+        <div><div class="label">Đã thêm</div><div class="value mono" style="color:var(--ok)">@kq.MaSVDaChen.Count</div></div>
         <div><div class="label">Dòng lỗi</div><div class="value mono" style="color:@(kq.Loi.Count > 0 ? "var(--err)" : "inherit")">@kq.Loi.Count</div></div>
     </div>
 
     @if (kq.MaSVDaChen.Count > 0)
     {
-        <p class="text-muted">Đã chèn: <span class="mono">@string.Join(", ", kq.MaSVDaChen)</span></p>
+        <p class="text-muted" style="font-size:13px">Đã thêm: <span class="mono">@string.Join(", ", kq.MaSVDaChen)</span></p>
     }
     @if (kq.Loi.Count > 0)
     {
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th class="num">Dòng</th><th>MaSV</th><th>Lỗi</th></tr></thead>
+                <thead><tr><th class="num" style="width:80px">Dòng</th><th style="width:120px">MaSV</th><th>Lỗi</th></tr></thead>
                 <tbody>
                     @foreach (var l in kq.Loi)
                     {
@@ -61,6 +70,6 @@
                 </tbody>
             </table>
         </div>
-        <p class="form-text mt-2">Các dòng lỗi không được chèn. Sửa trong file rồi import lại; dòng đã chèn sẽ báo "MaSV đã tồn tại".</p>
+        <p class="form-text mt-2">Các dòng lỗi không được thêm. Sửa trong file rồi nhập lại; dòng đã thêm sẽ báo "MaSV đã tồn tại".</p>
     }
 }

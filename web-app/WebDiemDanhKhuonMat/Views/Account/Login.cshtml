@@ -4,16 +4,16 @@
 }
 
 <div class="login">
-    <div class="label mb-2">Hệ thống điểm danh</div>
     <div class="panel">
-        <h1 style="font-size:20px;font-weight:600;letter-spacing:-0.015em" class="mb-4">Đăng nhập</h1>
+        <h1 class="mb-1">Đăng nhập</h1>
+        <p class="intro">Giảng viên đăng nhập bằng mã giảng viên.</p>
         <form asp-action="Login" method="post" novalidate>
             <input type="hidden" asp-for="ReturnUrl" />
             <div asp-validation-summary="ModelOnly" class="notice notice-err" role="alert"></div>
 
             <div class="mb-3">
                 <label asp-for="TenDangNhap" class="form-label"></label>
-                <input asp-for="TenDangNhap" class="form-control mono" autocomplete="username" placeholder="Mã GV hoặc mã SV" autofocus />
+                <input asp-for="TenDangNhap" class="form-control mono" autocomplete="username" placeholder="Mã giảng viên" autofocus />
                 <span asp-validation-for="TenDangNhap"></span>
             </div>
             <div class="mb-3">
@@ -24,7 +24,7 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div class="form-check m-0">
                     <input asp-for="GhiNho" class="form-check-input" />
-                    <label asp-for="GhiNho" class="form-check-label"></label>
+                    <label asp-for="GhiNho" class="form-check-label" style="font-size:13px"></label>
                 </div>
                 <a asp-action="QuenMatKhau" style="font-size:13px">Quên mật khẩu?</a>
             </div>

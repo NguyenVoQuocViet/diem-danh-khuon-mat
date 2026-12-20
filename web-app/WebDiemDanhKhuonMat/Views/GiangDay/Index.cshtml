@@ -1,32 +1,34 @@
 @model List<WebDiemDanhKhuonMat.Models.Entities.LopHocPhan>
 @{
-    ViewData["Title"] = "Lớp của tôi";
+    ViewData["Title"] = "Điểm danh";
 }
 <div class="page-head">
-    <div><div class="label mb-1">Giảng viên</div><h1>@ViewData["HoTen"]</h1></div>
-    <span class="label">@Model.Count lớp</span>
+    <div>
+        <h1>Lớp của tôi</h1>
+        <div class="sub">@ViewData["HoTen"] đang phụ trách @Model.Count lớp. Chọn một lớp để mở buổi học và điểm danh.</div>
+    </div>
 </div>
 
 <div class="table-wrap">
     @if (Model.Count == 0)
     {
-        <div class="empty">Chưa được phân công lớp nào.</div>
+        <div class="empty">@BieuTuong.Ve("layers")Bạn chưa được phân công lớp nào. Liên hệ quản trị viên nếu thấy chưa đúng.</div>
     }
     else
     {
         <table class="table table-hover">
-            <thead><tr><th>Mã lớp</th><th>Học phần</th><th>Học kỳ</th><th>Lịch</th><th>Phòng</th><th class="num">Sĩ số</th><th></th></tr></thead>
+            <thead><tr><th style="width:120px">Mã lớp</th><th>Học phần</th><th style="width:90px">Học kỳ</th><th>Lịch học</th><th>Phòng</th><th class="num" style="width:90px">Sĩ số</th><th class="actions"><span class="visually-hidden">Thao tác</span></th></tr></thead>
             <tbody>
                 @foreach (var l in Model)
                 {
                     <tr>
-                        <td class="mono"><a asp-action="ChiTiet" asp-route-id="@l.MaLHP">@l.MaLHP</a></td>
-                        <td>@l.MaHPNavigation.TenHP</td>
+                        <td><a class="badge-ma" asp-action="ChiTiet" asp-route-id="@l.MaLHP">@l.MaLHP</a></td>
+                        <td class="cell-strong">@l.MaHPNavigation.TenHP</td>
                         <td class="mono">@l.HocKy</td>
-                        <td class="mono">@LichHoc.TenThu(l.Thu) · tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</td>
-                        <td>@(l.MaPhongNavigation?.TenPhong ?? "—")</td>
+                        <td class="nowrap">@LichHoc.TenThu(l.Thu)<span class="cell-sub">Tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</span></td>
+                        <td>@(l.MaPhongNavigation?.TenPhong ?? "Chưa xếp")</td>
                         <td class="num">@l.SoSinhVien</td>
-                        <td class="actions"><a asp-controller="DiemDanh" asp-action="Lop" asp-route-id="@l.MaLHP">Điểm danh</a></td>
+                        <td class="actions"><a asp-controller="DiemDanh" asp-action="Lop" asp-route-id="@l.MaLHP" class="btn btn-outline-secondary btn-sm">@BieuTuong.Ve("calendar-check")Điểm danh</a></td>
                     </tr>
                 }
             </tbody>

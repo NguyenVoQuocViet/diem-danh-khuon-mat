@@ -31,3 +31,61 @@
         if (!daLuu()) ap(e.matches ? 'dark' : 'light');
     });
 })();
+
+// Bật tooltip của Bootstrap cho mọi phần tử có data-bs-toggle="tooltip"
+(function () {
+    if (!window.bootstrap) return;
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+        new bootstrap.Tooltip(el);
+    });
+})();
+
+// Đánh dấu * cho trường bắt buộc: ô nhập có [Required] trong ViewModel sẽ có thuộc tính data-val-required
+(function () {
+    document.querySelectorAll('[data-val-required]').forEach(function (o) {
+        if (!o.id) return;
+        var nhan = document.querySelector('label[for="' + o.id + '"]');
+        if (nhan) nhan.classList.add('required');
+    });
+})();
+
+// Hộp xác nhận dùng chung thay cho confirm() của trình duyệt.
+// Cách dùng: <form data-confirm="Nội dung hỏi" data-confirm-ok="Xóa" data-confirm-title="Xóa lớp?">
+// Thêm data-confirm-safe nếu không phải thao tác xóa (nút xác nhận màu cam thay vì đỏ).
+(function () {
+    var hop = document.getElementById('hopXacNhan');
+    if (!hop || !window.bootstrap) return;
+    var modal = new bootstrap.Modal(hop);
+    var tieuDe = document.getElementById('hopXacNhanTieuDe');
+    var noiDung = document.getElementById('hopXacNhanNoiDung');
+    var icon = document.getElementById('hopXacNhanIcon');
+    var nutDongY = document.getElementById('hopXacNhanDongY');
+    var formCho = null;
+
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form.dataset || !form.dataset.confirm) return;
+        if (form.dataset.daXacNhan === '1') return;    // đã đồng ý, cho gửi
+        e.preventDefault();
+        formCho = form;
+        var anToan = form.hasAttribute('data-confirm-safe');
+        tieuDe.textContent = form.dataset.confirmTitle || 'Xác nhận thao tác';
+        noiDung.textContent = form.dataset.confirm;
+        nutDongY.textContent = form.dataset.confirmOk || 'Xác nhận';
+        nutDongY.className = anToan ? 'btn btn-primary' : 'btn btn-danger';
+        icon.className = anToan ? 'ico neutral' : 'ico';
+        modal.show();
+    }, true);
+
+    nutDongY.addEventListener('click', function () {
+        if (!formCho) return;
+        formCho.dataset.daXacNhan = '1';
+        nutDongY.disabled = true;
+        formCho.submit();
+    });
+
+    hop.addEventListener('hidden.bs.modal', function () {
+        formCho = null;
+        nutDongY.disabled = false;
+    });
+})();

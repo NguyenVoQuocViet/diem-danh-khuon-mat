@@ -3,49 +3,81 @@
     ViewData["Title"] = Model.LaSua ? $"Sửa sinh viên {Model.MaSV}" : "Thêm sinh viên";
 }
 <div class="page-head">
-    <div><div class="label mb-1">Sinh viên</div><h1>@(Model.LaSua ? $"Sửa {Model.MaSV}" : "Thêm sinh viên")</h1></div>
+    <div>
+        <a asp-action="Index" class="back">@BieuTuong.Ve("arrow-left")Sinh viên</a>
+        <h1>@(Model.LaSua ? $"Sửa sinh viên {Model.MaSV}" : "Thêm sinh viên")</h1>
+        <div class="sub">Các trường có dấu <span style="color:var(--err)">*</span> là bắt buộc.</div>
+    </div>
 </div>
 
 <form asp-action="@(Model.LaSua ? "Edit" : "Create")" asp-route-id="@(Model.LaSua ? Model.MaSV : null)" method="post" class="form-panel" novalidate>
     <div asp-validation-summary="ModelOnly" class="notice notice-err"></div>
     <input type="hidden" asp-for="LaSua" />
-    <div class="row g-3">
-        <div class="col-sm-4">
-            <label asp-for="MaSV" class="form-label"></label>
-            <input asp-for="MaSV" class="form-control mono" readonly="@Model.LaSua" />
-            <span asp-validation-for="MaSV"></span>
+
+    <div class="form-group-block">
+        <div>
+            <div class="group-title">Thông tin cá nhân</div>
+            <div class="group-desc">Mã sinh viên dùng để ghi danh và nhận diện.</div>
         </div>
-        <div class="col-sm-8">
-            <label asp-for="HoTen" class="form-label"></label>
-            <input asp-for="HoTen" class="form-control" />
-            <span asp-validation-for="HoTen"></span>
+        <div class="row g-3">
+            <div class="col-sm-5">
+                <label asp-for="MaSV" class="form-label"></label>
+                <input asp-for="MaSV" class="form-control mono" readonly="@Model.LaSua" placeholder="66134510" />
+                <span asp-validation-for="MaSV"></span>
+            </div>
+            <div class="col-sm-7">
+                <label asp-for="HoTen" class="form-label"></label>
+                <input asp-for="HoTen" class="form-control" placeholder="Nguyễn Văn A" />
+                <span asp-validation-for="HoTen"></span>
+            </div>
+            <div class="col-sm-5">
+                <label asp-for="NgaySinh" class="form-label"></label>
+                <input asp-for="NgaySinh" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control mono" />
+                <span asp-validation-for="NgaySinh"></span>
+            </div>
         </div>
-        <div class="col-sm-8">
-            <label asp-for="Email" class="form-label"></label>
-            <input asp-for="Email" class="form-control mono" />
-            <span asp-validation-for="Email"></span>
+    </div>
+
+    <div class="form-group-block">
+        <div>
+            <div class="group-title">Liên hệ và lớp</div>
+            <div class="group-desc">Email không được trùng với sinh viên khác.</div>
         </div>
-        <div class="col-sm-4">
-            <label asp-for="MaLop" class="form-label"></label>
-            <input asp-for="MaLop" class="form-control mono" placeholder="66.CNPM" />
-            <span asp-validation-for="MaLop"></span>
+        <div class="row g-3">
+            <div class="col-sm-7">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" placeholder="ten@ntu.edu.vn" />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="col-sm-5">
+                <label asp-for="MaLop" class="form-label"></label>
+                <input asp-for="MaLop" class="form-control mono" placeholder="66.CNPM" />
+                <span asp-validation-for="MaLop"></span>
+            </div>
         </div>
-        <div class="col-sm-4">
-            <label asp-for="NgaySinh" class="form-label"></label>
-            <input asp-for="NgaySinh" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control mono" />
-            <span asp-validation-for="NgaySinh"></span>
+    </div>
+
+    <div class="form-group-block">
+        <div>
+            <div class="group-title">Dữ liệu khuôn mặt</div>
+            <div class="group-desc">Chỉ đăng ký ảnh khuôn mặt khi sinh viên đã đồng ý.</div>
         </div>
-        <div class="col-12">
+        <div>
             <div class="form-check">
                 <input asp-for="DongYSinhTrac" class="form-check-input" />
                 <label asp-for="DongYSinhTrac" class="form-check-label"></label>
             </div>
-            @if (Model.NgayDongY is not null)
+            @if (Model.NgayDongY != null)
             {
                 <div class="form-text">Đồng ý ngày <span class="mono">@Model.NgayDongY.Value.ToString("dd/MM/yyyy HH:mm")</span></div>
             }
+            @if (Model.LaSua)
+            {
+                <div class="form-text">Bỏ chọn sẽ xóa toàn bộ ảnh khuôn mặt mẫu đã đăng ký của sinh viên.</div>
+            }
         </div>
     </div>
+
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Lưu</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>

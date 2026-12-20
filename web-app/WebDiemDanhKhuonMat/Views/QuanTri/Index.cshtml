@@ -2,14 +2,20 @@
 @{
     ViewData["Title"] = "Cấu hình";
 }
-<div class="page-head"><div><div class="label mb-1">Bảng CauHinh</div><h1>Cấu hình hệ thống</h1></div><a asp-action="KiemTraNhanDien" class="btn btn-outline-secondary">Kiểm tra dịch vụ nhận diện</a></div>
+<div class="page-head">
+    <div>
+        <h1>Cấu hình nhận diện</h1>
+        <div class="sub">Các ngưỡng đọc từ bảng CauHinh. Đổi giá trị trong cơ sở dữ liệu là có hiệu lực, không cần sửa code.</div>
+    </div>
+    <a asp-action="KiemTraNhanDien" class="btn btn-outline-secondary">@BieuTuong.Ve("scan-face")Kiểm tra dịch vụ nhận diện</a>
+</div>
 <div class="table-wrap">
-    <table class="table">
-        <thead><tr><th>Khóa</th><th>Giá trị</th><th>Mô tả</th></tr></thead>
+    <table class="table table-hover">
+        <thead><tr><th style="width:240px">Khóa</th><th style="width:180px">Giá trị</th><th>Ý nghĩa</th></tr></thead>
         <tbody>
             @foreach (var c in Model)
             {
-                <tr><td class="mono">@c.Khoa</td><td class="mono">@c.GiaTri</td><td class="text-muted">@c.MoTa</td></tr>
+                <tr><td class="mono">@c.Khoa</td><td class="mono cell-strong">@c.GiaTri</td><td class="text-muted">@c.MoTa</td></tr>
             }
         </tbody>
     </table>

@@ -3,34 +3,56 @@
     ViewData["Title"] = Model.LaSua ? $"Sửa giảng viên {Model.MaGV}" : "Thêm giảng viên";
 }
 <div class="page-head">
-    <div><div class="label mb-1">Giảng viên</div><h1>@(Model.LaSua ? $"Sửa {Model.MaGV}" : "Thêm giảng viên")</h1></div>
+    <div>
+        <a asp-action="Index" class="back">@BieuTuong.Ve("arrow-left")Giảng viên</a>
+        <h1>@(Model.LaSua ? $"Sửa giảng viên {Model.MaGV}" : "Thêm giảng viên")</h1>
+        <div class="sub">Các trường có dấu <span style="color:var(--err)">*</span> là bắt buộc.</div>
+    </div>
 </div>
 
 <form asp-action="@(Model.LaSua ? "Edit" : "Create")" asp-route-id="@(Model.LaSua ? Model.MaGV : null)" method="post" class="form-panel" novalidate>
     <div asp-validation-summary="ModelOnly" class="notice notice-err"></div>
     <input type="hidden" asp-for="LaSua" />
-    <div class="row g-3">
-        <div class="col-sm-4">
-            <label asp-for="MaGV" class="form-label"></label>
-            <input asp-for="MaGV" class="form-control mono" readonly="@Model.LaSua" />
-            <span asp-validation-for="MaGV"></span>
+
+    <div class="form-group-block">
+        <div>
+            <div class="group-title">Thông tin cá nhân</div>
+            <div class="group-desc">Mã giảng viên cũng là tên đăng nhập. Email là mật khẩu ban đầu.</div>
         </div>
-        <div class="col-sm-8">
-            <label asp-for="HoTen" class="form-label"></label>
-            <input asp-for="HoTen" class="form-control" />
-            <span asp-validation-for="HoTen"></span>
-        </div>
-        <div class="col-sm-8">
-            <label asp-for="Email" class="form-label"></label>
-            <input asp-for="Email" class="form-control mono" />
-            <span asp-validation-for="Email"></span>
-        </div>
-        <div class="col-sm-4">
-            <label asp-for="MaKhoa" class="form-label"></label>
-            <input asp-for="MaKhoa" class="form-control mono" />
-            <span asp-validation-for="MaKhoa"></span>
+        <div class="row g-3">
+            <div class="col-sm-5">
+                <label asp-for="MaGV" class="form-label"></label>
+                <input asp-for="MaGV" class="form-control mono" readonly="@Model.LaSua" placeholder="10011001" />
+                <span asp-validation-for="MaGV"></span>
+                @if (Model.LaSua) { <div class="form-text">Không đổi được mã sau khi tạo.</div> }
+            </div>
+            <div class="col-sm-7">
+                <label asp-for="HoTen" class="form-label"></label>
+                <input asp-for="HoTen" class="form-control" placeholder="Nguyễn Văn A" />
+                <span asp-validation-for="HoTen"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" placeholder="ten@ntu.edu.vn" />
+                <span asp-validation-for="Email"></span>
+            </div>
         </div>
     </div>
+
+    <div class="form-group-block">
+        <div>
+            <div class="group-title">Đơn vị</div>
+            <div class="group-desc">Khoa quản lý giảng viên.</div>
+        </div>
+        <div class="row g-3">
+            <div class="col-sm-5">
+                <label asp-for="MaKhoa" class="form-label"></label>
+                <input asp-for="MaKhoa" class="form-control mono" placeholder="CNTT" />
+                <span asp-validation-for="MaKhoa"></span>
+            </div>
+        </div>
+    </div>
+
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Lưu</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
@@ -39,18 +61,35 @@
 
 @if (Model.LaSua)
 {
-    <h2 class="section">Tài khoản đăng nhập</h2>
-    @if (Model.TaiKhoan is not null)
-    {
-        <p class="text-muted">Đã có tài khoản, tên đăng nhập <span class="mono">@Model.TaiKhoan</span> (vai trò Giảng viên).</p>
-    }
-    else
-    {
-        <p class="text-muted mb-2">Chưa có tài khoản. Tạo tài khoản với tên đăng nhập <span class="mono">@Model.MaGV</span>, mật khẩu ban đầu là email giảng viên (viết thường); giảng viên phải đổi mật khẩu ở lần đăng nhập đầu.</p>
-        <form asp-action="TaoTaiKhoan" asp-route-id="@Model.MaGV" method="post">
-            <button type="submit" class="btn btn-outline-secondary">Tạo tài khoản</button>
-        </form>
-    }
+    <div class="form-panel mt-4">
+        <div class="form-group-block" style="border-top:1px solid var(--line); padding-top:24px">
+            <div>
+                <div class="group-title">Tài khoản đăng nhập</div>
+                <div class="group-desc">Giảng viên dùng tài khoản này để mở buổi học và điểm danh.</div>
+            </div>
+            <div>
+                @if (Model.TaiKhoan != null)
+                {
+                    <div class="mb-2"><span class="tag tag-ok">Đã có tài khoản</span></div>
+                    <dl class="info-list">
+                        <div><dt>Tên đăng nhập</dt><dd class="mono">@Model.TaiKhoan</dd></div>
+                        <div><dt>Vai trò</dt><dd>Giảng viên</dd></div>
+                    </dl>
+                }
+                else
+                {
+                    <div class="mb-2"><span class="tag">Chưa có tài khoản</span></div>
+                    <p class="text-muted mb-3" style="font-size:13px">
+                        Tạo tài khoản với tên đăng nhập <span class="mono">@Model.MaGV</span>, mật khẩu ban đầu là email giảng viên (viết thường).
+                        Giảng viên phải đổi mật khẩu ở lần đăng nhập đầu.
+                    </p>
+                    <form asp-action="TaoTaiKhoan" asp-route-id="@Model.MaGV" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-secondary">Tạo tài khoản</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
 }
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

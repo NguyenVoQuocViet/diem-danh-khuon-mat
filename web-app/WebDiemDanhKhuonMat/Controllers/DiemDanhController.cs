@@ -194,7 +194,6 @@ public class DiemDanhController : Controller
     // ---------- Điểm danh từ một ảnh ----------
 
     // Nhận diện mọi khuôn mặt trong ảnh, so với vector mẫu của SV trong lớp, rồi để thủ tục
-    // sp_XuLyKetQuaNhanDien quyết định: ghi Có mặt/Trễ, ghi Cần xác nhận, hay bỏ qua.
     [HttpPost, ValidateAntiForgeryToken]
     [RequestSizeLimit(6_000_000)]
     public async Task<IActionResult> NhanDienAnh(int id, IFormFile? anh)
@@ -235,8 +234,7 @@ public class DiemDanhController : Controller
         // 3. So khớp từng khuôn mặt với các sinh viên
         var dsKetQua = SoKhopCacKhuonMat(ketQuaAI.KhuonMats, vectorTheoSV);
 
-        // 4. Ảnh tĩnh chỉ có 1 khung hình: coi như đủ k/n khung (quyết định trong CLAUDE.md mục 6),
-        //    nên gửi SoKhungKhop = k_khung; thủ tục chỉ còn xét T_cao và delta.
+        // 4. Ảnh tĩnh chỉ có 1 khung hình: coi như đủ k/n khung
         int soKhungKhop = (int)_db.CauHinh_So("k_khung");
         foreach (var kq in dsKetQua)
         {

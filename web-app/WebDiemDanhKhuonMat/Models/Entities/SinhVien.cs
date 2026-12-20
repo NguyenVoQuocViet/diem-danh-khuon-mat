@@ -44,7 +44,4 @@ public partial class SinhVien
 
     [InverseProperty(nameof(Embedding.MaSVNavigation))]
     public virtual ICollection<Embedding> Embeddings { get; set; } = new List<Embedding>();
-
-    [InverseProperty(nameof(ThamDu.MaSVNavigation))]
-    public virtual ICollection<ThamDu> ThamDus { get; set; } = new List<ThamDu>();
 }

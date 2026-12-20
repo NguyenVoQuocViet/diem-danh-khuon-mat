@@ -1,5 +1,16 @@
 @{
     ViewData["Title"] = "Chưa liên kết";
 }
-<div class="page-head"><h1>Tài khoản chưa liên kết giảng viên</h1></div>
-<p class="text-muted">Tài khoản <span class="mono">@User.Identity?.Name</span> có vai trò Giảng viên nhưng chưa gắn với hồ sơ giảng viên nào. Liên hệ quản trị viên.</p>
+<div class="page-head">
+    <div>
+        <h1>Tài khoản chưa gắn với giảng viên</h1>
+        <div class="sub">Tài khoản <span class="mono">@User.Identity?.Name</span> có vai trò Giảng viên nhưng chưa gắn với hồ sơ giảng viên nào.</div>
+    </div>
+</div>
+<div class="alert-box warn" style="max-width:640px">
+    @BieuTuong.Ve("alert")
+    <div>
+        <div class="title">Chưa xem được lớp</div>
+        <div class="body">Liên hệ quản trị viên để gắn tài khoản với hồ sơ giảng viên, sau đó đăng nhập lại.</div>
+    </div>
+</div>

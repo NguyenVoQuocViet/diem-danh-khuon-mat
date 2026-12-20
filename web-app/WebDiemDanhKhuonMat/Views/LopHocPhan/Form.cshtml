@@ -4,53 +4,83 @@
     ViewData["Title"] = Model.LaSua ? $"Sửa lớp {Model.MaLHP}" : "Thêm lớp học phần";
 }
 <div class="page-head">
-    <div><div class="label mb-1">Lớp học phần</div><h1>@(Model.LaSua ? $"Sửa {Model.MaLHP}" : "Thêm lớp học phần")</h1></div>
+    <div>
+        <a asp-action="@(Model.LaSua ? "ChiTiet" : "Index")" asp-route-id="@(Model.LaSua ? Model.MaLHP : null)" class="back">@BieuTuong.Ve("arrow-left")@(Model.LaSua ? $"Lớp {Model.MaLHP}" : "Lớp học phần")</a>
+        <h1>@(Model.LaSua ? $"Sửa lớp {Model.MaLHP}" : "Thêm lớp học phần")</h1>
+        <div class="sub">Các trường có dấu <span style="color:var(--err)">*</span> là bắt buộc.</div>
+    </div>
 </div>
 
 <form asp-action="@(Model.LaSua ? "Edit" : "Create")" asp-route-id="@(Model.LaSua ? Model.MaLHP : null)" method="post" class="form-panel" novalidate>
     <div asp-validation-summary="ModelOnly" class="notice notice-err"></div>
     <input type="hidden" asp-for="LaSua" />
-    <div class="row g-3">
-        <div class="col-sm-5">
-            <label asp-for="MaLHP" class="form-label"></label>
-            <input asp-for="MaLHP" class="form-control mono" readonly="@Model.LaSua" placeholder="CT205.01" />
-            <span asp-validation-for="MaLHP"></span>
+
+    <div class="form-group-block">
+        <div>
+            <div class="group-title">Thông tin lớp</div>
+            <div class="group-desc">Mã lớp thường là mã học phần kèm số thứ tự nhóm.</div>
         </div>
-        <div class="col-sm-3">
-            <label asp-for="HocKy" class="form-label"></label>
-            <input asp-for="HocKy" class="form-control mono" placeholder="2026.1" />
-            <span asp-validation-for="HocKy"></span>
-        </div>
-        <div class="col-12">
-            <label asp-for="MaHP" class="form-label"></label>
-            <select asp-for="MaHP" asp-items="ViewBag.HocPhans" class="form-select"><option value="">— Chọn học phần —</option></select>
-            <span asp-validation-for="MaHP"></span>
-        </div>
-        <div class="col-sm-7">
-            <label asp-for="MaGV" class="form-label"></label>
-            <select asp-for="MaGV" asp-items="ViewBag.GiangViens" class="form-select"><option value="">— Chọn giảng viên —</option></select>
-            <span asp-validation-for="MaGV"></span>
-        </div>
-        <div class="col-sm-5">
-            <label asp-for="MaPhong" class="form-label"></label>
-            <select asp-for="MaPhong" asp-items="ViewBag.Phongs" class="form-select"><option value="">— Chưa xếp phòng —</option></select>
-        </div>
-        <div class="col-sm-4">
-            <label asp-for="Thu" class="form-label"></label>
-            <select asp-for="Thu" asp-items="LopHocPhanFormViewModel.DsThu" class="form-select"></select>
-            <span asp-validation-for="Thu"></span>
-        </div>
-        <div class="col-sm-4">
-            <label asp-for="TietBatDau" class="form-label"></label>
-            <input asp-for="TietBatDau" type="number" min="1" max="15" class="form-control mono" />
-            <span asp-validation-for="TietBatDau"></span>
-        </div>
-        <div class="col-sm-4">
-            <label asp-for="SoTiet" class="form-label"></label>
-            <input asp-for="SoTiet" type="number" min="1" max="10" class="form-control mono" />
-            <span asp-validation-for="SoTiet"></span>
+        <div class="row g-3">
+            <div class="col-sm-7">
+                <label asp-for="MaLHP" class="form-label"></label>
+                <input asp-for="MaLHP" class="form-control mono" readonly="@Model.LaSua" placeholder="CT205.01" />
+                <span asp-validation-for="MaLHP"></span>
+            </div>
+            <div class="col-sm-5">
+                <label asp-for="HocKy" class="form-label"></label>
+                <input asp-for="HocKy" class="form-control mono" placeholder="2026.1" />
+                <span asp-validation-for="HocKy"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="MaHP" class="form-label"></label>
+                <select asp-for="MaHP" asp-items="ViewBag.HocPhans" class="form-select"><option value="">Chọn học phần</option></select>
+                <span asp-validation-for="MaHP"></span>
+            </div>
         </div>
     </div>
+
+    <div class="form-group-block">
+        <div>
+            <div class="group-title">Phân công</div>
+            <div class="group-desc">Giảng viên phụ trách và phòng học.</div>
+        </div>
+        <div class="row g-3">
+            <div class="col-sm-7">
+                <label asp-for="MaGV" class="form-label"></label>
+                <select asp-for="MaGV" asp-items="ViewBag.GiangViens" class="form-select"><option value="">Chọn giảng viên</option></select>
+                <span asp-validation-for="MaGV"></span>
+            </div>
+            <div class="col-sm-5">
+                <label asp-for="MaPhong" class="form-label"></label>
+                <select asp-for="MaPhong" asp-items="ViewBag.Phongs" class="form-select"><option value="">Chưa xếp phòng</option></select>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group-block">
+        <div>
+            <div class="group-title">Lịch học</div>
+            <div class="group-desc">Thứ trong tuần và các tiết học.</div>
+        </div>
+        <div class="row g-3">
+            <div class="col-sm-4">
+                <label asp-for="Thu" class="form-label"></label>
+                <select asp-for="Thu" asp-items="LopHocPhanFormViewModel.DsThu" class="form-select"></select>
+                <span asp-validation-for="Thu"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="TietBatDau" class="form-label"></label>
+                <input asp-for="TietBatDau" type="number" min="1" max="15" class="form-control mono" />
+                <span asp-validation-for="TietBatDau"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="SoTiet" class="form-label"></label>
+                <input asp-for="SoTiet" type="number" min="1" max="10" class="form-control mono" />
+                <span asp-validation-for="SoTiet"></span>
+            </div>
+        </div>
+    </div>
+
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">Lưu</button>
         <a asp-action="@(Model.LaSua ? "ChiTiet" : "Index")" asp-route-id="@(Model.LaSua ? Model.MaLHP : null)" class="btn btn-outline-secondary">Hủy</a>

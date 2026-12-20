@@ -155,25 +155,6 @@ CREATE TABLE CauHinh (
 );
 GO
 
--- 2.12 Sự kiện
-CREATE TABLE SuKien (
-    MaSK        INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_SuKien PRIMARY KEY,
-    TenSK       NVARCHAR(150) NOT NULL,
-    ThoiGian    DATETIME2     NOT NULL,
-    DiaDiem     NVARCHAR(100) NULL
-);
-GO
-
--- 2.13 Tham dự sự kiện
-CREATE TABLE ThamDu (
-    MaSK    INT         NOT NULL,
-    MaSV    VARCHAR(8)  NOT NULL,
-    CONSTRAINT PK_ThamDu PRIMARY KEY (MaSK, MaSV),
-    CONSTRAINT FK_ThamDu_SK FOREIGN KEY (MaSK) REFERENCES SuKien(MaSK) ON DELETE CASCADE,
-    CONSTRAINT FK_ThamDu_SV FOREIGN KEY (MaSV) REFERENCES SinhVien(MaSV)
-);
-GO
-
 -- 3. Chỉ mục (index)
 CREATE NONCLUSTERED INDEX IX_DiemDanh_MaSV        ON DiemDanh(MaSV) INCLUDE (TrangThai, ThoiGian);
 CREATE NONCLUSTERED INDEX IX_BuoiHoc_MaLHP_Ngay   ON BuoiHoc(MaLHP, Ngay);
@@ -779,8 +760,7 @@ BEGIN
     SET NOCOUNT ON;
     IF EXISTS (SELECT 1 FROM DangKyHoc WHERE MaSV = @MaSV)
        OR EXISTS (SELECT 1 FROM DiemDanh WHERE MaSV = @MaSV)
-       OR EXISTS (SELECT 1 FROM ThamDu WHERE MaSV = @MaSV)
-        THROW 50043, N'Không thể xóa: sinh viên còn đăng ký học, điểm danh hoặc tham dự sự kiện. Hủy ghi danh trước.', 1;
+        THROW 50043, N'Không thể xóa: sinh viên còn đăng ký học hoặc điểm danh. Hủy ghi danh trước.', 1;
     DELETE FROM SinhVien WHERE MaSV = @MaSV;   -- Embedding tự xóa theo (ON DELETE CASCADE)
 END;
 GO

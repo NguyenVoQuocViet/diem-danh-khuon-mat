@@ -3,29 +3,44 @@
     ViewData["Title"] = "Kiểm tra nhận diện";
 }
 <div class="page-head">
-    <div><div class="label mb-1">Quản trị</div><h1>Kiểm tra dịch vụ nhận diện</h1></div>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cấu hình</a>
+    <div>
+        <a asp-action="Index" class="back">@BieuTuong.Ve("arrow-left")Cấu hình</a>
+        <h1>Kiểm tra dịch vụ nhận diện</h1>
+        <div class="sub">Gửi thử một ảnh để xem dịch vụ Python tìm được những khuôn mặt nào.</div>
+    </div>
 </div>
 
-@if (Model.DichVuDangChay)
-{
-    <div class="notice notice-ok">Dịch vụ nhận diện đang chạy.</div>
-}
-else
-{
-    <div class="notice notice-err">Không kết nối được dịch vụ nhận diện. Chạy ai-service trước (xem ai-service/README.md).</div>
-}
-
-<form asp-action="KiemTraNhanDien" method="post" enctype="multipart/form-data" class="mb-4" style="max-width:480px">
-    <label for="anh" class="form-label">Ảnh JPEG/PNG</label>
-    <input id="anh" name="anh" type="file" accept="image/jpeg,image/png" class="form-control" required />
-    <div class="form-text">Ảnh chỉ xử lý trong bộ nhớ, không lưu lên máy chủ. Ngưỡng phát hiện lấy từ bảng CauHinh.</div>
-    <div class="form-actions"><button type="submit" class="btn btn-primary">Gửi thử</button></div>
-</form>
+<div class="row g-4 mb-2">
+    <div class="col-12 col-lg-5">
+        @if (Model.DichVuDangChay)
+        {
+            <div class="alert-box ok mb-3" role="status">
+                @BieuTuong.Ve("check-circle")
+                <div><div class="title">Dịch vụ đang chạy</div><div class="body">Kết nối được tới dịch vụ nhận diện.</div></div>
+            </div>
+        }
+        else
+        {
+            <div class="alert-box err mb-3" role="alert">
+                @BieuTuong.Ve("alert")
+                <div><div class="title">Không kết nối được</div><div class="body">Chạy ai-service trước (xem ai-service/README.md) rồi tải lại trang.</div></div>
+            </div>
+        }
+        <div class="box">
+            <div class="box-head"><h2>Gửi thử ảnh</h2></div>
+            <form asp-action="KiemTraNhanDien" method="post" enctype="multipart/form-data" class="box-body">
+                <label for="anh" class="form-label required">Ảnh JPEG hoặc PNG</label>
+                <input id="anh" name="anh" type="file" accept="image/jpeg,image/png" class="form-control" required />
+                <div class="form-text">Ảnh chỉ xử lý trong bộ nhớ, không lưu lên máy chủ. Ngưỡng phát hiện lấy từ bảng CauHinh.</div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary">Gửi thử</button></div>
+            </form>
+        </div>
+    </div>
+</div>
 
 @if (Model.DaGui)
 {
-    <h2 class="section">Kết quả <span class="mono text-muted" style="font-weight:400">· @Model.TenAnh</span></h2>
+    <h2 class="section">Kết quả <span class="count">@Model.TenAnh</span></h2>
     @if (Model.Loi != null)
     {
         <div class="notice notice-err">@Model.Loi</div>
@@ -36,16 +51,16 @@ else
     }
     else
     {
-        <p>Tìm thấy <strong>@Model.KhuonMats.Count</strong> khuôn mặt.</p>
+        <p style="font-size:13px">Tìm thấy <strong>@Model.KhuonMats.Count</strong> khuôn mặt.</p>
         <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>#</th><th>Khung (x, y, rộng, cao)</th><th class="num">Độ tin cậy</th><th class="num">Quality</th><th class="num">Số chiều vector</th><th>5 số đầu của vector</th></tr></thead>
+                <thead><tr><th class="num col-stt">#</th><th>Khung (x, y, rộng, cao)</th><th class="num">Độ tin cậy</th><th class="num">Quality</th><th class="num">Số chiều vector</th><th>5 số đầu của vector</th></tr></thead>
                 <tbody>
                     @for (int i = 0; i < Model.KhuonMats.Count; i++)
                     {
                         var m = Model.KhuonMats[i];
                         <tr>
-                            <td class="mono">@(i + 1)</td>
+                            <td class="num col-stt">@(i + 1)</td>
                             <td class="mono">@string.Join(", ", m.Bbox)</td>
                             <td class="num">@m.Confidence.ToString("0.000")</td>
                             <td class="num">@m.Quality.Score.ToString("0.000")</td>

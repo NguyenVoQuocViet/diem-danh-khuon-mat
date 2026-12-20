@@ -1,27 +1,74 @@
+@model WebDiemDanhKhuonMat.Models.ViewModels.TrangChuViewModel
 @{
     ViewData["Title"] = "Trang chủ";
-    var vaiTro = User.IsInRole(VaiTro.Admin) ? "Quản trị viên"
-               : User.IsInRole(VaiTro.GiangVien) ? "Giảng viên"
-               : "Chưa có vai trò";
+    // Phần trăm sinh viên (đã đồng ý) đã có ảnh khuôn mặt mẫu
+    int phanTramKhuonMat = 0;
+    if (Model.SoDongY > 0)
+    {
+        phanTramKhuonMat = Model.SoDaDangKyKhuonMat * 100 / Model.SoDongY;
+    }
 }
 
 <div class="page-head">
     <div>
-        <div class="label mb-1">@vaiTro</div>
-        <h1>Xin chào, @WebDiemDanhKhuonMat.Security.TaoThongTinDangNhap.TenHienThi(User)</h1>
+        <h1>Xin chào, @TaoThongTinDangNhap.TenHienThi(User)</h1>
+        <div class="sub">@DateTime.Now.ToString("dddd, dd/MM/yyyy", new System.Globalization.CultureInfo("vi-VN"))</div>
     </div>
 </div>
 
 @if (User.IsInRole(VaiTro.Admin))
 {
-    <div class="spec">
-        <div><div class="label">Lớp học phần</div><div class="value"><a asp-controller="LopHocPhan" asp-action="Index">Quản lý lớp, ghi danh</a></div></div>
-        <div><div class="label">Sinh viên</div><div class="value"><a asp-controller="SinhVien" asp-action="Import">Import từ Excel</a></div></div>
-        <div><div class="label">Danh mục</div><div class="value"><a asp-controller="HocPhan" asp-action="Index">Học phần</a> · <a asp-controller="Phong" asp-action="Index">Phòng</a></div></div>
-        <div><div class="label">Cấu hình</div><div class="value"><a asp-controller="QuanTri" asp-action="Index">Ngưỡng nhận diện</a></div></div>
+    <div class="stat-grid">
+        <a class="stat-card" asp-controller="LopHocPhan" asp-action="Index">
+            <div class="top"><span class="ico">@BieuTuong.Ve("layers")</span><span class="go">@BieuTuong.Ve("chevron-right")</span></div>
+            <div class="value">@Model.SoLop</div>
+            <div>
+                <div class="name">Lớp học phần</div>
+                <div class="hint">Quản lý lớp và ghi danh sinh viên</div>
+            </div>
+        </a>
+
+        <a class="stat-card" asp-controller="SinhVien" asp-action="Index">
+            <div class="top"><span class="ico">@BieuTuong.Ve("users")</span><span class="go">@BieuTuong.Ve("chevron-right")</span></div>
+            <div class="value">@Model.SoSinhVien</div>
+            <div>
+                <div class="name">Sinh viên</div>
+                <div class="hint">@Model.SoDongY sinh viên đã đồng ý dùng ảnh khuôn mặt</div>
+            </div>
+        </a>
+
+        <a class="stat-card" asp-controller="SinhVien" asp-action="Index">
+            <div class="top"><span class="ico">@BieuTuong.Ve("scan-face")</span><span class="go">@BieuTuong.Ve("chevron-right")</span></div>
+            <div class="value">@Model.SoDaDangKyKhuonMat<small> / @Model.SoDongY</small></div>
+            <div class="bar" role="img" aria-label="@phanTramKhuonMat% đã đăng ký"><span style="width:@phanTramKhuonMat%"></span></div>
+            <div>
+                <div class="name">Đã đăng ký khuôn mặt</div>
+                <div class="hint">Trên số sinh viên đã đồng ý</div>
+            </div>
+        </a>
+
+        <a class="stat-card" asp-controller="GiangVien" asp-action="Index">
+            <div class="top"><span class="ico">@BieuTuong.Ve("graduation-cap")</span><span class="go">@BieuTuong.Ve("chevron-right")</span></div>
+            <div class="value">@Model.SoGiangVien</div>
+            <div>
+                <div class="name">Giảng viên</div>
+                <div class="hint">
+                    @if (Model.SoChuaCoTaiKhoan > 0) { <text>@Model.SoChuaCoTaiKhoan người chưa có tài khoản</text> }
+                    else { <text>Tất cả đã có tài khoản</text> }
+                </div>
+            </div>
+        </a>
     </div>
 }
 else if (User.IsInRole(VaiTro.GiangVien))
 {
-    <a asp-controller="GiangDay" asp-action="Index" class="btn btn-primary">Xem lớp của tôi</a>
+    <div class="stat-grid">
+        <a class="stat-card" asp-controller="GiangDay" asp-action="Index">
+            <div class="top"><span class="ico">@BieuTuong.Ve("calendar-check")</span><span class="go">@BieuTuong.Ve("chevron-right")</span></div>
+            <div>
+                <div class="name">Lớp của tôi</div>
+                <div class="hint">Mở buổi học, điểm danh và xem thống kê</div>
+            </div>
+        </a>
+    </div>
 }

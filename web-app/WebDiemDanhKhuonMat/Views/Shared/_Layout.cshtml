@@ -22,21 +22,66 @@
 </head>
 <body>
     @{
-        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
-        string Active(string c) => string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+        // Mục menu nào đang được chọn. Một mục có thể ứng với nhiều controller:
+        // trang buổi học / thống kê (DiemDanh) thuộc mục "Điểm danh" của giảng viên, thuộc "Lớp học phần" của Admin.
+        bool LaMuc(params string[] dsController)
+        {
+            foreach (var c in dsController)
+            {
+                if (string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        string Cls(bool chon) => chon ? "nav-link active" : "nav-link";
+        string? Aria(bool chon) => chon ? "page" : null;
+
+        var laAdmin = User.IsInRole(VaiTro.Admin);
+        var laGiangVien = User.IsInRole(VaiTro.GiangVien);
+
+        // Chữ trên avatar: Admin = "QT", người khác = chữ cái đầu của tên (từ cuối họ tên)
+        var tenHienThi = TaoThongTinDangNhap.TenHienThi(User);
+        var chuAvatar = "?";
+        if (laAdmin)
+        {
+            chuAvatar = "QT";
+        }
+        else if (tenHienThi.Trim().Length > 0)
+        {
+            var cacTu = tenHienThi.Trim().Split(' ');
+            chuAvatar = cacTu[cacTu.Length - 1].Substring(0, 1).ToUpper();
+        }
+        var tenVaiTro = laAdmin ? "Quản trị viên" : "Giảng viên";
     }
     <header class="app-header">
-        <nav class="navbar navbar-expand-md">
+        <nav class="navbar navbar-expand-xl" aria-label="Điều hướng chính">
             <div class="container">
-                <a class="app-brand" asp-controller="Home" asp-action="Index"><span class="dot"></span>Điểm danh</a>
-                <div class="header-tools ms-auto order-md-last">
-                    <button type="button" class="btn btn-outline-secondary btn-icon" id="nutCheDoToi"
+                <a class="app-brand" asp-controller="Home" asp-action="Index" aria-label="Điểm danh khuôn mặt, về trang chủ">
+                    <span class="brand-mark">@BieuTuong.Ve("scan-face")</span><span class="d-none d-sm-inline">Điểm danh khuôn mặt</span>
+                </a>
+                <div class="header-tools ms-auto order-xl-last">
+                    <button type="button" class="btn btn-ghost btn-icon" id="nutCheDoToi"
                             aria-label="Bật chế độ tối" aria-pressed="false" title="Bật chế độ tối">
                         <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
                         <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
                     </button>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
+                        <span class="divider d-none d-sm-block" aria-hidden="true"></span>
+                        <a asp-controller="Account" asp-action="DoiMatKhau" class="user-chip" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Tài khoản · đổi mật khẩu">
+                            <span class="avatar" aria-hidden="true">@chuAvatar</span>
+                            <span class="user-text d-none d-sm-flex">
+                                <span class="user-name">@tenHienThi</span>
+                                <span class="user-role">@tenVaiTro</span>
+                            </span>
+                        </a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                            <button type="submit" class="btn btn-ghost btn-icon" aria-label="Đăng xuất" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Đăng xuất">@BieuTuong.Ve("log-out")</button>
+                        </form>
                         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
                             <span class="navbar-toggler-icon"></span>
                         </button>
@@ -44,42 +89,60 @@
                 </div>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
+                    bool mucDiemDanh = laGiangVien && LaMuc("GiangDay", "DiemDanh");
+                    bool mucLop = laAdmin && LaMuc("LopHocPhan", "DiemDanh");
                     <div class="collapse navbar-collapse" id="mainNav">
-                        <ul class="navbar-nav app-nav ms-4 me-auto">
-                            @if (User.IsInRole(VaiTro.GiangVien))
+                        <ul class="navbar-nav app-nav ms-xl-4 me-auto">
+                            @if (laGiangVien)
                             {
-                                <li class="nav-item"><a class="@Active("GiangDay")" asp-controller="GiangDay" asp-action="Index">Lớp của tôi</a></li>
+                                <li class="nav-item"><a class="@Cls(mucDiemDanh)" aria-current="@Aria(mucDiemDanh)" asp-controller="GiangDay" asp-action="Index">@BieuTuong.Ve("calendar-check")Điểm danh</a></li>
                             }
-                            @if (User.IsInRole(VaiTro.Admin))
+                            @if (laAdmin)
                             {
-                                <li class="nav-item"><a class="@Active("LopHocPhan")" asp-controller="LopHocPhan" asp-action="Index">Lớp học phần</a></li>
-                                <li class="nav-item"><a class="@Active("SinhVien")" asp-controller="SinhVien" asp-action="Index">Sinh viên</a></li>
-                                <li class="nav-item"><a class="@Active("GiangVien")" asp-controller="GiangVien" asp-action="Index">Giảng viên</a></li>
-                                <li class="nav-item"><a class="@Active("HocPhan")" asp-controller="HocPhan" asp-action="Index">Học phần</a></li>
-                                <li class="nav-item"><a class="@Active("Phong")" asp-controller="Phong" asp-action="Index">Phòng</a></li>
-                                <li class="nav-sep d-none d-md-block" aria-hidden="true"></li>
-                                <li class="nav-item"><a class="@Active("QuanTri")" asp-controller="QuanTri" asp-action="Index">Cấu hình</a></li>
+                                <li class="nav-item"><a class="@Cls(mucLop)" aria-current="@Aria(mucLop)" asp-controller="LopHocPhan" asp-action="Index">@BieuTuong.Ve("layers")Lớp học phần</a></li>
+                                <li class="nav-item"><a class="@Cls(LaMuc("SinhVien"))" aria-current="@Aria(LaMuc("SinhVien"))" asp-controller="SinhVien" asp-action="Index">@BieuTuong.Ve("users")Sinh viên</a></li>
+                                <li class="nav-item"><a class="@Cls(LaMuc("GiangVien"))" aria-current="@Aria(LaMuc("GiangVien"))" asp-controller="GiangVien" asp-action="Index">@BieuTuong.Ve("graduation-cap")Giảng viên</a></li>
+                                <li class="nav-item"><a class="@Cls(LaMuc("HocPhan"))" aria-current="@Aria(LaMuc("HocPhan"))" asp-controller="HocPhan" asp-action="Index">@BieuTuong.Ve("book-open")Học phần</a></li>
+                                <li class="nav-item"><a class="@Cls(LaMuc("Phong"))" aria-current="@Aria(LaMuc("Phong"))" asp-controller="Phong" asp-action="Index">@BieuTuong.Ve("door-open")Phòng</a></li>
+                                <li class="nav-sep" aria-hidden="true"></li>
+                                <li class="nav-item"><a class="@Cls(LaMuc("QuanTri"))" aria-current="@Aria(LaMuc("QuanTri"))" asp-controller="QuanTri" asp-action="Index">@BieuTuong.Ve("sliders")Cấu hình</a></li>
                             }
                         </ul>
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center gap-3 py-2">
-                            <a asp-controller="Account" asp-action="DoiMatKhau" class="text-muted" style="font-size:13px" title="@User.Identity.Name · Đổi mật khẩu">@WebDiemDanhKhuonMat.Security.TaoThongTinDangNhap.TenHienThi(User)</a>
-                            <button type="submit" class="btn btn-outline-secondary">Đăng xuất</button>
-                        </form>
                     </div>
                 }
             </div>
         </nav>
     </header>
-    <main role="main" class="container pb-4">
+    <main role="main" class="container pb-2">
         <partial name="_ThongBao" />
         @RenderBody()
     </main>
     <footer class="app-footer">
-        <div class="container d-flex justify-content-between">
+        <div class="container">
             <span>Hệ thống điểm danh bằng nhận diện khuôn mặt</span>
-            <span class="mono">NTU · 2026</span>
+            <span>Trường Đại học Nha Trang, 2026</span>
         </div>
     </footer>
+
+    @* Hộp xác nhận dùng chung: form nào có data-confirm="..." sẽ hỏi lại trước khi gửi (site.js) *@
+    <div class="modal fade" id="hopXacNhan" tabindex="-1" aria-labelledby="hopXacNhanTieuDe" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:440px">
+            <div class="modal-content">
+                <div class="confirm-body">
+                    <span class="ico" id="hopXacNhanIcon">@BieuTuong.Ve("alert")</span>
+                    <div>
+                        <h2 id="hopXacNhanTieuDe">Xác nhận</h2>
+                        <p id="hopXacNhanNoiDung"></p>
+                    </div>
+                </div>
+                <div class="confirm-actions">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger" id="hopXacNhanDongY">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

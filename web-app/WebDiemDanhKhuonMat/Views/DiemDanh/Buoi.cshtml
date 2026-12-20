@@ -11,26 +11,29 @@
 }
 <partial name="_LopTabs" model="new LopTabsViewModel(l, TabLop.BuoiHoc)" />
 
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-    <div class="d-flex align-items-center gap-3">
-        <a asp-action="Lop" asp-route-id="@l.MaLHP" class="text-muted" style="font-size:13px">← Các buổi</a>
-        <h2 class="m-0" style="font-size:16px;font-weight:600">Buổi <span class="mono">@b.Ngay.ToString("dd/MM/yyyy") · @b.GioBatDau.ToString("HH:mm")</span></h2>
-        <span class="@(b.TrangThai == TrangThaiBuoi.DangMo ? "tag tag-accent" : "tag")">@TrangThaiBuoi.TenHienThi(b.TrangThai)</span>
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+    <div>
+        <a asp-action="Lop" asp-route-id="@l.MaLHP" class="back d-inline-flex align-items-center gap-1 text-muted text-decoration-none" style="font-size:12px">@BieuTuong.Ve("arrow-left")Các buổi học</a>
+        <div class="d-flex align-items-center gap-3 mt-1 flex-wrap">
+            <h2 class="m-0" style="font-size:17px;font-weight:700;letter-spacing:-0.01em">Buổi <span class="mono">@b.Ngay.ToString("dd/MM/yyyy")</span>, <span class="mono">@b.GioBatDau.ToString("HH:mm")</span></h2>
+            <span class="@TrangThaiBuoi.CssTag(b.TrangThai)">@TrangThaiBuoi.TenHienThi(b.TrangThai)</span>
+        </div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="page-actions">
         @if (b.TrangThai == TrangThaiBuoi.ChuaMo)
         {
-            <form asp-action="XoaBuoi" asp-route-id="@b.MaBuoi" method="post" onsubmit="return confirm('Xóa buổi học này?')">
-                <button type="submit" class="btn btn-outline-secondary">Xóa buổi</button>
+            <form asp-action="XoaBuoi" asp-route-id="@b.MaBuoi" method="post" class="m-0"
+                  data-confirm-title="Xóa buổi học?" data-confirm="Xóa buổi @b.Ngay.ToString("dd/MM/yyyy") lúc @b.GioBatDau.ToString("HH:mm"). Chỉ xóa được buổi chưa mở." data-confirm-ok="Xóa buổi">
+                <button type="submit" class="btn btn-outline-danger">@BieuTuong.Ve("trash")Xóa buổi</button>
             </form>
-            <form asp-action="MoBuoi" asp-route-id="@b.MaBuoi" method="post">
+            <form asp-action="MoBuoi" asp-route-id="@b.MaBuoi" method="post" class="m-0">
                 <button type="submit" class="btn btn-primary">Mở buổi</button>
             </form>
         }
         else if (b.TrangThai == TrangThaiBuoi.DangMo)
         {
-            <form asp-action="KetThucBuoi" asp-route-id="@b.MaBuoi" method="post"
-                  onsubmit="return confirm('Kết thúc buổi? @Model.SoChuaDiemDanh sinh viên chưa điểm danh sẽ bị ghi Vắng.')">
+            <form asp-action="KetThucBuoi" asp-route-id="@b.MaBuoi" method="post" class="m-0" data-confirm-safe
+                  data-confirm-title="Kết thúc buổi học?" data-confirm="@Model.SoChuaDiemDanh sinh viên chưa điểm danh sẽ bị ghi Vắng. Sau khi kết thúc vẫn sửa tay được." data-confirm-ok="Kết thúc buổi">
                 <button type="submit" class="btn btn-primary">Kết thúc buổi</button>
             </form>
         }
@@ -39,189 +42,220 @@
 
 <div class="spec mb-3">
     <div><div class="label">Giờ bắt đầu</div><div class="value mono">@b.GioBatDau.ToString("HH:mm")</div></div>
-    <div><div class="label">Hạn tính đúng giờ</div><div class="value mono">@Model.HanTre.ToString("HH:mm")</div></div>
-    <div><div class="label">Có mặt / Trễ</div><div class="value mono">@Model.Dem(TrangThaiDiemDanh.CoMat) / @Model.Dem(TrangThaiDiemDanh.Tre)</div></div>
-    <div><div class="label">Vắng / Có phép</div><div class="value mono">@Model.Dem(TrangThaiDiemDanh.Vang) / @Model.Dem(TrangThaiDiemDanh.CoPhep)</div></div>
+    <div><div class="label">Tính đúng giờ đến</div><div class="value mono">@Model.HanTre.ToString("HH:mm")</div></div>
+    <div><div class="label">Có mặt</div><div class="value mono">@Model.Dem(TrangThaiDiemDanh.CoMat)</div></div>
+    <div><div class="label">Trễ</div><div class="value mono">@Model.Dem(TrangThaiDiemDanh.Tre)</div></div>
+    <div><div class="label">Vắng</div><div class="value mono">@Model.Dem(TrangThaiDiemDanh.Vang)</div></div>
+    <div><div class="label">Có phép</div><div class="value mono">@Model.Dem(TrangThaiDiemDanh.CoPhep)</div></div>
     <div><div class="label">Chưa điểm danh</div><div class="value mono">@Model.SoChuaDiemDanh</div></div>
 </div>
 
 @if (!choSua)
 {
-    <div class="notice">Buổi học chưa mở. Bấm <strong>Mở buổi</strong> để bắt đầu điểm danh.</div>
+    <div class="notice">Buổi học chưa mở. Bấm “Mở buổi” để bắt đầu điểm danh.</div>
 }
 else if (Model.Dem(TrangThaiDiemDanh.CanXacNhan) > 0)
 {
-    <div class="notice notice-accent">
-        Có <strong>@Model.Dem(TrangThaiDiemDanh.CanXacNhan)</strong> kết quả nhận diện chưa chắc chắn cần duyệt.
-        <a href="@LinkLoc(TrangThaiDiemDanh.CanXacNhan)">Xem các dòng cần xác nhận</a>
+    <div class="notice notice-warn">
+        <span>Có <strong>@Model.Dem(TrangThaiDiemDanh.CanXacNhan)</strong> kết quả nhận diện chưa chắc chắn cần duyệt.
+        <a href="@LinkLoc(TrangThaiDiemDanh.CanXacNhan)">Xem các dòng cần xác nhận</a></span>
     </div>
 }
 
 @if (b.TrangThai == TrangThaiBuoi.DangMo)
 {
-    <form id="formNhanDien" asp-action="NhanDienAnh" asp-route-id="@b.MaBuoi" method="post" enctype="multipart/form-data"
-          class="toolbar mb-3">
-        <label for="anhDiemDanh" class="label m-0">Điểm danh từ ảnh</label>
-        <input id="anhDiemDanh" name="anh" type="file" accept="image/jpeg,image/png" class="form-control" required />
-        <button type="submit" class="btn btn-primary">Nhận diện</button>
-    </form>
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-5">
+            <div class="box h-100">
+                <div class="box-head"><h2>Điểm danh từ ảnh</h2><span class="hint">Ảnh chụp cả lớp</span></div>
+                <form id="formNhanDien" asp-action="NhanDienAnh" asp-route-id="@b.MaBuoi" method="post" enctype="multipart/form-data" class="box-body">
+                    <label for="anhDiemDanh" class="form-label">Chọn ảnh JPEG hoặc PNG</label>
+                    <input id="anhDiemDanh" name="anh" type="file" accept="image/jpeg,image/png" class="form-control" required />
+                    <div class="form-text">Ảnh chỉ xử lý trong bộ nhớ, không lưu lên máy chủ.</div>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary">@BieuTuong.Ve("scan-face")Nhận diện</button></div>
+                </form>
+            </div>
+        </div>
 
-    @* Điểm danh bằng camera: gửi lần lượt từng khung hình, máy chủ bỏ phiếu k/n khung *@
-    <div id="khuCamera" class="mb-4" data-url="@Url.Action("NhanDienKhung", new { id = b.MaBuoi })">
-        @Html.AntiForgeryToken()
-        <div class="toolbar mb-2">
-            <span class="label m-0">Điểm danh bằng camera</span>
-            <button type="button" id="nutBatCamera" class="btn btn-outline-secondary">Bật camera</button>
-            <button type="button" id="nutDungCamera" class="btn btn-outline-secondary" style="display:none">Dừng</button>
-            <span id="trangThaiCamera" class="text-muted mono"></span>
-        </div>
-        <div class="d-flex flex-wrap gap-3" id="manHinhCamera" style="display:none !important">
-            <div>
-                <div class="label mb-1">Camera</div>
-                <video id="videoCamera" autoplay playsinline muted style="width:480px; max-width:100%; border:1px solid var(--line); border-radius:var(--radius)"></video>
+        @* Điểm danh bằng camera: gửi lần lượt từng khung hình, máy chủ bỏ phiếu k/n khung *@
+        <div class="col-12 col-lg-7">
+            <div id="khuCamera" class="box h-100" data-url="@Url.Action("NhanDienKhung", new { id = b.MaBuoi })">
+                @Html.AntiForgeryToken()
+                <div class="box-head">
+                    <h2>Điểm danh bằng camera</h2>
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="trangThaiCamera" class="text-muted mono" style="font-size:12px"></span>
+                        <button type="button" id="nutBatCamera" class="btn btn-outline-secondary btn-sm">Bật camera</button>
+                        <button type="button" id="nutDungCamera" class="btn btn-outline-secondary btn-sm" style="display:none">Dừng</button>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <p class="text-muted mb-0" style="font-size:13px">Sinh viên đứng trước camera. Hệ thống xét liên tục, nhận ra ở đủ số khung quy định thì mới ghi.</p>
+                    <div class="d-flex flex-wrap gap-3 mt-3" id="manHinhCamera" style="display:none !important">
+                        <div>
+                            <div class="label mb-1">Camera</div>
+                            <video id="videoCamera" class="camera-view" autoplay playsinline muted></video>
+                        </div>
+                        <div>
+                            <div class="label mb-1">Khung vừa xét</div>
+                            <canvas id="khungVuaXet" class="camera-view"></canvas>
+                        </div>
+                    </div>
+                    <ul id="nhatKyCamera" class="cam-log"></ul>
+                </div>
             </div>
-            <div>
-                <div class="label mb-1">Khung vừa xét</div>
-                <canvas id="khungVuaXet" style="width:480px; max-width:100%; border:1px solid var(--line); border-radius:var(--radius)"></canvas>
-            </div>
         </div>
-        <ul id="nhatKyCamera" class="mt-2 mb-0" style="font-size:13px"></ul>
     </div>
 }
 
 @if (Model.KetQuaNhanDien != null)
 {
-    <div class="label mb-2">Kết quả nhận diện ảnh vừa gửi · <span class="mono">@Model.KetQuaNhanDien.Count</span> khuôn mặt</div>
-    <canvas id="anhKetQua" class="mb-3" style="display:none; max-width:100%; border:1px solid var(--line); border-radius:var(--radius)"></canvas>
-    <div class="table-wrap mb-4">
-        @if (Model.KetQuaNhanDien.Count == 0)
+    <div class="box mb-4">
+        <div class="box-head"><h2>Kết quả nhận diện ảnh vừa gửi</h2><span class="hint">@Model.KetQuaNhanDien.Count khuôn mặt</span></div>
+        <canvas id="anhKetQua" class="m-3" style="display:none; max-width:calc(100% - 32px); border:1px solid var(--line); border-radius:var(--radius)"></canvas>
+        <div class="table-wrap">
+            @if (Model.KetQuaNhanDien.Count == 0)
+            {
+                <div class="empty">Không tìm thấy khuôn mặt nào đạt chuẩn (đủ rõ, đủ lớn, nhìn thẳng).</div>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th class="num col-stt">#</th><th>Sinh viên</th><th>Kết quả</th><th class="num">Top1</th><th class="num">Top2</th><th>Khung (x, y, rộng, cao)</th><th>Ghi chú</th></tr></thead>
+                    <tbody>
+                        @foreach (var k in Model.KetQuaNhanDien)
+                        {
+                            string tenKetQua = "Lỗi";
+                            string css = "tag tag-err";
+                            if (k.KetQua == "GhiNhanTuDong") { tenKetQua = "Đã ghi nhận"; css = "tag tag-ok"; }
+                            else if (k.KetQua == "CanXacNhan") { tenKetQua = "Cần xác nhận"; css = "tag tag-warn"; }
+                            else if (k.KetQua == "BoQua") { tenKetQua = "Không xác định"; css = "tag"; }
+                            else if (k.KetQua == "TrungNguoi") { tenKetQua = "Trùng người"; css = "tag"; }
+                            <tr>
+                                <td class="num col-stt">@k.SoThuTu</td>
+                                <td>@if (k.MaSV != null) { <span class="cell-strong">@k.HoTen</span><span class="cell-sub mono">@k.MaSV</span> } else { <span class="text-subtle">—</span> }</td>
+                                <td><span class="@css">@tenKetQua</span></td>
+                                <td class="num">@k.Top1.ToString("0.000")</td>
+                                <td class="num">@k.Top2.ToString("0.000")</td>
+                                <td class="mono text-subtle">@string.Join(", ", k.Bbox)</td>
+                                <td class="text-muted">@k.GhiChu</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}
+
+<div class="box">
+    <div class="box-head">
+        <h2>Danh sách điểm danh</h2>
+        <nav class="chips" aria-label="Lọc theo trạng thái">
+            <a class="@ClsLoc(null)" href="@LinkLoc(null)">Tất cả <span class="mono">@Model.DanhSach.Count</span></a>
+            <a class="@ClsLoc(TrangThaiDiemDanh.CanXacNhan)" href="@LinkLoc(TrangThaiDiemDanh.CanXacNhan)">Cần xác nhận <span class="mono">@Model.Dem(TrangThaiDiemDanh.CanXacNhan)</span></a>
+            <a class="@ClsLoc("Chua")" href="@LinkLoc("Chua")">Chưa điểm danh <span class="mono">@Model.SoChuaDiemDanh</span></a>
+            @foreach (var tt in tenSua)
+            {
+                <a class="@ClsLoc(tt)" href="@LinkLoc(tt)">@TrangThaiDiemDanh.TenHienThi(tt) <span class="mono">@Model.Dem(tt)</span></a>
+            }
+        </nav>
+    </div>
+    <div class="table-wrap" style="overflow:visible">
+        @if (!Model.DanhSachDaLoc.Any())
         {
-            <div class="empty">Không tìm thấy khuôn mặt nào đạt chuẩn (đủ rõ, đủ lớn, nhìn thẳng).</div>
+            <div class="empty">@(Model.DanhSach.Count == 0 ? "Lớp chưa có sinh viên." : "Không có sinh viên nào ở mục này.")</div>
+        }
+        else
+        {
+            <div class="table-scroll-sm">
+            <table class="table table-hover">
+                <thead>
+                    <tr><th class="num col-stt">#</th><th>Mã SV</th><th>Họ tên</th><th>Trạng thái</th><th>Giờ ghi nhận</th><th class="num">Tương đồng</th><th>Nguồn</th>@if (choSua) { <th class="actions"><span class="visually-hidden">Thao tác</span></th> }</tr>
+                </thead>
+                <tbody>
+                    @{ var stt = 0; }
+                    @foreach (var d in Model.DanhSachDaLoc)
+                    {
+                        stt++;
+                        var tt = d.ChuaDiemDanh ? null : d.TrangThai;
+                        string nguon = "—";
+                        if (d.Nguon == NguonDiemDanh.AI) { nguon = "Nhận diện"; }
+                        else if (d.Nguon == NguonDiemDanh.ThuCong) { nguon = "Sửa tay"; }
+                        <tr class="@(tt == TrangThaiDiemDanh.CanXacNhan ? "row-flag" : null)">
+                            <td class="num col-stt">@stt</td>
+                            <td class="mono">@d.MaSV</td>
+                            <td class="cell-strong">@d.HoTen</td>
+                            <td><span class="@TrangThaiDiemDanh.CssTag(tt)">@(tt == null ? "Chưa điểm danh" : TrangThaiDiemDanh.TenHienThi(tt))</span></td>
+                            <td class="mono">@(d.ThoiGian?.ToString("HH:mm:ss") ?? "—")</td>
+                            <td class="num">@(d.DoTuongDong?.ToString("0.000") ?? "—")</td>
+                            <td class="text-muted">@nguon</td>
+                            @if (choSua)
+                            {
+                                <td class="actions">
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        @if (tt == TrangThaiDiemDanh.CanXacNhan)
+                                        {
+                                            <form asp-action="Duyet" asp-route-id="@b.MaBuoi" method="post" class="d-inline-flex gap-1">
+                                                <input type="hidden" name="maSV" value="@d.MaSV" />
+                                                <input type="hidden" name="loc" value="@Model.Loc" />
+                                                <button type="submit" name="chapNhan" value="true" class="btn btn-primary btn-sm">Xác nhận</button>
+                                                <button type="submit" name="chapNhan" value="false" class="btn btn-outline-secondary btn-sm">Bác bỏ</button>
+                                            </form>
+                                        }
+                                        <details class="sua">
+                                            <summary class="icon-btn" aria-label="Sửa điểm danh @d.MaSV" title="Sửa tay">@BieuTuong.Ve("pencil")</summary>
+                                            <form asp-action="Sua" asp-route-id="@b.MaBuoi" method="post" class="sua-form">
+                                                <input type="hidden" name="maSV" value="@d.MaSV" />
+                                                <input type="hidden" name="loc" value="@Model.Loc" />
+                                                <select name="trangThai" class="form-select form-select-sm" aria-label="Trạng thái mới cho @d.MaSV">
+                                                    @foreach (var s in tenSua)
+                                                    {
+                                                        <option value="@s" selected="@(s == tt)">@TrangThaiDiemDanh.TenHienThi(s)</option>
+                                                    }
+                                                </select>
+                                                <input name="lyDo" class="form-control form-control-sm" maxlength="255" required placeholder="Lý do (bắt buộc)" aria-label="Lý do sửa cho @d.MaSV" />
+                                                <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+                                            </form>
+                                        </details>
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="box mt-4">
+    <div class="box-head"><h2>Lịch sử chỉnh sửa</h2><span class="hint">@Model.LichSu.Count lần sửa</span></div>
+    <div class="table-wrap">
+        @if (Model.LichSu.Count == 0)
+        {
+            <div class="empty">Chưa có chỉnh sửa nào.</div>
         }
         else
         {
             <table class="table">
-                <thead><tr><th class="num">#</th><th>Khung (x, y, rộng, cao)</th><th>Sinh viên</th><th class="num">Top1</th><th class="num">Top2</th><th>Kết quả</th><th>Ghi chú</th></tr></thead>
+                <thead><tr><th>Thời điểm</th><th>Sinh viên</th><th>Thay đổi</th><th>Lý do</th><th>Người sửa</th></tr></thead>
                 <tbody>
-                    @foreach (var k in Model.KetQuaNhanDien)
+                    @foreach (var h in Model.LichSu)
                     {
-                        string tenKetQua = "Lỗi";
-                        string css = "tag tag-err";
-                        if (k.KetQua == "GhiNhanTuDong") { tenKetQua = "Đã ghi nhận"; css = "tag tag-ok"; }
-                        else if (k.KetQua == "CanXacNhan") { tenKetQua = "Cần xác nhận"; css = "tag tag-accent"; }
-                        else if (k.KetQua == "BoQua") { tenKetQua = "Không xác định"; css = "tag"; }
-                        else if (k.KetQua == "TrungNguoi") { tenKetQua = "Trùng người"; css = "tag"; }
                         <tr>
-                            <td class="num mono">@k.SoThuTu</td>
-                            <td class="mono text-muted">@string.Join(", ", k.Bbox)</td>
-                            <td>@if (k.MaSV != null) { <span class="mono">@k.MaSV</span> @k.HoTen } else { <span class="text-muted">—</span> }</td>
-                            <td class="num">@k.Top1.ToString("0.000")</td>
-                            <td class="num">@k.Top2.ToString("0.000")</td>
-                            <td><span class="@css">@tenKetQua</span></td>
-                            <td class="text-muted">@k.GhiChu</td>
+                            <td class="mono nowrap">@DateTime.SpecifyKind(h.ThoiGianUtc, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM HH:mm:ss")</td>
+                            <td><span class="cell-strong">@h.HoTen</span><span class="cell-sub mono">@h.MaSV</span></td>
+                            <td class="nowrap"><span class="text-muted">@(h.TrangThaiCu == null ? "Chưa điểm danh" : TrangThaiDiemDanh.TenHienThi(h.TrangThaiCu))</span> → <strong>@TrangThaiDiemDanh.TenHienThi(h.TrangThaiMoi)</strong></td>
+                            <td>@h.LyDo</td>
+                            <td class="mono text-muted">@h.NguoiSua</td>
                         </tr>
                     }
                 </tbody>
             </table>
         }
     </div>
-}
-
-<div class="chips mb-2">
-    <a class="@ClsLoc(null)" href="@LinkLoc(null)">Tất cả <span class="mono">@Model.DanhSach.Count</span></a>
-    <a class="@ClsLoc(TrangThaiDiemDanh.CanXacNhan)" href="@LinkLoc(TrangThaiDiemDanh.CanXacNhan)">Cần xác nhận <span class="mono">@Model.Dem(TrangThaiDiemDanh.CanXacNhan)</span></a>
-    <a class="@ClsLoc("Chua")" href="@LinkLoc("Chua")">Chưa điểm danh <span class="mono">@Model.SoChuaDiemDanh</span></a>
-    @foreach (var tt in tenSua)
-    {
-        <a class="@ClsLoc(tt)" href="@LinkLoc(tt)">@TrangThaiDiemDanh.TenHienThi(tt) <span class="mono">@Model.Dem(tt)</span></a>
-    }
-</div>
-
-<div class="table-wrap">
-    @if (!Model.DanhSachDaLoc.Any())
-    {
-        <div class="empty">@(Model.DanhSach.Count == 0 ? "Lớp chưa có sinh viên." : "Không có sinh viên nào ở mục này.")</div>
-    }
-    else
-    {
-        <table class="table">
-            <thead>
-                <tr><th class="num">#</th><th>Mã SV</th><th>Họ tên</th><th>Trạng thái</th><th>Giờ ghi nhận</th><th class="num">Tương đồng</th><th>Nguồn</th>@if (choSua) { <th></th> }</tr>
-            </thead>
-            <tbody>
-                @{ var stt = 0; }
-                @foreach (var d in Model.DanhSachDaLoc)
-                {
-                    stt++;
-                    var tt = d.ChuaDiemDanh ? null : d.TrangThai;
-                    <tr class="@(tt == TrangThaiDiemDanh.CanXacNhan ? "row-flag" : null)">
-                        <td class="num text-muted">@stt</td>
-                        <td class="mono">@d.MaSV</td>
-                        <td>@d.HoTen</td>
-                        <td><span class="@TrangThaiDiemDanh.CssTag(tt)">@(tt is null ? "Chưa điểm danh" : TrangThaiDiemDanh.TenHienThi(tt))</span></td>
-                        <td class="mono">@(d.ThoiGian?.ToString("HH:mm:ss") ?? "—")</td>
-                        <td class="num">@(d.DoTuongDong?.ToString("0.000") ?? "—")</td>
-                        <td class="mono text-muted">@(d.Nguon switch { NguonDiemDanh.AI => "AI", NguonDiemDanh.ThuCong => "Sửa tay", _ => "—" })</td>
-                        @if (choSua)
-                        {
-                            <td class="actions">
-                                @if (tt == TrangThaiDiemDanh.CanXacNhan)
-                                {
-                                    <form asp-action="Duyet" asp-route-id="@b.MaBuoi" method="post" class="d-inline">
-                                        <input type="hidden" name="maSV" value="@d.MaSV" />
-                                        <input type="hidden" name="loc" value="@Model.Loc" />
-                                        <button type="submit" name="chapNhan" value="true" class="btn btn-primary btn-sm">Xác nhận</button>
-                                        <button type="submit" name="chapNhan" value="false" class="btn btn-outline-secondary btn-sm">Bác bỏ</button>
-                                    </form>
-                                }
-                                <details class="sua">
-                                    <summary>Sửa</summary>
-                                    <form asp-action="Sua" asp-route-id="@b.MaBuoi" method="post" class="sua-form">
-                                        <input type="hidden" name="maSV" value="@d.MaSV" />
-                                        <input type="hidden" name="loc" value="@Model.Loc" />
-                                        <select name="trangThai" class="form-select form-select-sm" aria-label="Trạng thái mới cho @d.MaSV">
-                                            @foreach (var s in tenSua)
-                                            {
-                                                <option value="@s" selected="@(s == tt)">@TrangThaiDiemDanh.TenHienThi(s)</option>
-                                            }
-                                        </select>
-                                        <input name="lyDo" class="form-control form-control-sm" maxlength="255" required placeholder="Lý do (bắt buộc)" aria-label="Lý do sửa cho @d.MaSV" />
-                                        <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
-                                    </form>
-                                </details>
-                            </td>
-                        }
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
-</div>
-
-<h2 class="section">Lịch sử chỉnh sửa <span class="mono text-muted" style="font-weight:400">· @Model.LichSu.Count</span></h2>
-<div class="table-wrap">
-    @if (Model.LichSu.Count == 0)
-    {
-        <div class="empty">Chưa có chỉnh sửa nào.</div>
-    }
-    else
-    {
-        <table class="table">
-            <thead><tr><th>Thời điểm</th><th>Sinh viên</th><th>Thay đổi</th><th>Lý do</th><th>Người sửa</th></tr></thead>
-            <tbody>
-                @foreach (var h in Model.LichSu)
-                {
-                    <tr>
-                        <td class="mono">@DateTime.SpecifyKind(h.ThoiGianUtc, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM HH:mm:ss")</td>
-                        <td><span class="mono">@h.MaSV</span> @h.HoTen</td>
-                        <td>@(h.TrangThaiCu is null ? "Chưa điểm danh" : TrangThaiDiemDanh.TenHienThi(h.TrangThaiCu)) → <strong>@TrangThaiDiemDanh.TenHienThi(h.TrangThaiMoi)</strong></td>
-                        <td>@h.LyDo</td>
-                        <td class="mono text-muted">@h.NguoiSua</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
 </div>
 
 @section Scripts {
@@ -243,8 +277,8 @@ else if (Model.Dem(TrangThaiDiemDanh.CanXacNhan) > 0)
         const css = getComputedStyle(document.documentElement);
         const mau = {
             GhiNhanTuDong: css.getPropertyValue("--ok").trim(),
-            CanXacNhan: css.getPropertyValue("--accent").trim(),
-            DangXet: "#2F6FDE"
+            CanXacNhan: css.getPropertyValue("--warn").trim(),
+            DangXet: css.getPropertyValue("--accent").trim()
         };
 
         let luong = null;       // luồng camera
@@ -406,7 +440,7 @@ else if (Model.Dem(TrangThaiDiemDanh.CanXacNhan) > 0)
         const css = getComputedStyle(document.documentElement);
         const mau = {
             GhiNhanTuDong: css.getPropertyValue("--ok").trim(),
-            CanXacNhan: css.getPropertyValue("--accent").trim()
+            CanXacNhan: css.getPropertyValue("--warn").trim()
         };
 
         const img = new Image();

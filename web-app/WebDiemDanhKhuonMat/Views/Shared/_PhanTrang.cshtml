@@ -13,7 +13,7 @@
     var ketThuc = Math.Min(Model.Trang * Model.KichThuoc, Model.TongSo);
 }
 <div class="pager">
-    <span class="mono">@batDau–@ketThuc / @Model.TongSo</span>
+    <span>Hiển thị <span class="mono">@batDau–@ketThuc</span> trong <span class="mono">@Model.TongSo</span></span>
     @if (Model.SoTrang > 1)
     {
         <nav class="pages" aria-label="Phân trang">

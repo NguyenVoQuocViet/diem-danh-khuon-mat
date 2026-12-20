@@ -14,6 +14,9 @@ public static class TrangThaiBuoi
         DaDong => "Đã đóng",
         _ => trangThai,
     };
+
+    /// <summary>Lớp CSS của nhãn trạng thái buổi: chỉ buổi đang mở được tô màu nhấn.</summary>
+    public static string CssTag(string trangThai) => trangThai == DangMo ? "tag tag-accent" : "tag";
 }
 
 /// <summary>Giá trị DiemDanh.TrangThai, khớp CK_DiemDanh_TrangThai.</summary>
@@ -44,8 +47,9 @@ public static class TrangThaiDiemDanh
     public static string CssTag(string? trangThai) => trangThai switch
     {
         CoMat => "tag tag-ok",
+        Tre => "tag tag-warn",
         Vang => "tag tag-err",
-        CanXacNhan => "tag tag-accent",
+        CanXacNhan => "tag tag-warn",
         _ => "tag",
     };
 }

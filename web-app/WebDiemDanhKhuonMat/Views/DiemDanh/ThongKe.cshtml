@@ -7,55 +7,61 @@
 }
 <partial name="_LopTabs" model="new LopTabsViewModel(l, TabLop.ThongKe)" />
 
-<p class="text-muted" style="font-size:13px">
-    Tính trên <strong class="mono">@tongBuoi</strong> buổi đã kết thúc. Tỷ lệ chuyên cần = (Có mặt + Trễ) / số buổi đã học.
-    Sinh viên chuyên cần thấp xếp lên đầu.
-</p>
-
-<div class="table-wrap">
-    @if (Model.DanhSach.Count == 0)
-    {
-        <div class="empty">Lớp chưa có sinh viên.</div>
-    }
-    else
-    {
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th class="num">#</th><th>Mã SV</th><th>Họ tên</th>
-                    <th class="num">Có mặt</th><th class="num">Trễ</th><th class="num">Vắng</th><th class="num">Có phép</th>
-                    <th style="min-width:180px">Chuyên cần</th>
-                </tr>
-            </thead>
-            <tbody>
-                @{ var stt = 0; }
-                @foreach (var s in Model.DanhSach)
-                {
-                    stt++;
+<div class="box">
+    <div class="box-head">
+        <h2>Chuyên cần theo sinh viên</h2>
+        <span class="hint">Tính trên @tongBuoi buổi đã kết thúc. Tỉ lệ = (Có mặt + Trễ) / số buổi đã học. Sinh viên đi học ít nhất xếp đầu.</span>
+    </div>
+    <div class="table-wrap">
+        @if (Model.DanhSach.Count == 0)
+        {
+            <div class="empty">@BieuTuong.Ve("users")Lớp chưa có sinh viên.</div>
+        }
+        else
+        {
+            <table class="table table-hover">
+                <thead>
                     <tr>
-                        <td class="num text-muted">@stt</td>
-                        <td class="mono">@s.MaSV</td>
-                        <td>@s.HoTen</td>
-                        <td class="num">@s.SoBuoiCoMat</td>
-                        <td class="num">@s.SoBuoiTre</td>
-                        <td class="num">@s.SoBuoiVang</td>
-                        <td class="num">@s.SoBuoiCoPhep</td>
-                        <td>
-                            @if (s.TyLeChuyenCan is decimal tl)
-                            {
-                                <div class="meter" role="img" aria-label="Chuyên cần @tl.ToString("0.#")%">
-                                    <div class="meter-bar"><span style="width:@(Math.Clamp(tl, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
-                                    <span class="num">@tl.ToString("0.#")%</span>
-                                </div>
-                            }
-                            else
-                            {
-                                <span class="text-muted">—</span>
-                            }
-                        </td>
+                        <th class="num col-stt">#</th><th>Mã SV</th><th>Họ tên</th>
+                        <th class="num">Có mặt</th><th class="num">Trễ</th><th class="num">Vắng</th><th class="num">Có phép</th>
+                        <th style="min-width:200px">Chuyên cần</th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    }
+                </thead>
+                <tbody>
+                    @{ var stt = 0; }
+                    @foreach (var s in Model.DanhSach)
+                    {
+                        stt++;
+                        <tr>
+                            <td class="num col-stt">@stt</td>
+                            <td class="mono">@s.MaSV</td>
+                            <td class="cell-strong">@s.HoTen</td>
+                            <td class="num">@s.SoBuoiCoMat</td>
+                            <td class="num">@s.SoBuoiTre</td>
+                            <td class="num">@s.SoBuoiVang</td>
+                            <td class="num">@s.SoBuoiCoPhep</td>
+                            <td>
+                                @if (s.TyLeChuyenCan.HasValue)
+                                {
+                                    decimal tl = s.TyLeChuyenCan.Value;
+                                    // Từ 80% trở lên: tốt; 50–80%: cần chú ý; dưới 50%: thấp
+                                    string mau = "err";
+                                    if (tl >= 80) { mau = "ok"; }
+                                    else if (tl >= 50) { mau = "warn"; }
+                                    <div class="meter" role="img" aria-label="Chuyên cần @tl.ToString("0.#")%">
+                                        <div class="meter-bar @mau"><span style="width:@(Math.Clamp(tl, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+                                        <span class="num" style="min-width:48px">@tl.ToString("0.#")%</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-subtle">Chưa có buổi</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
 </div>

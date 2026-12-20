@@ -4,23 +4,24 @@
     var l = Model.Lop;
     var laAdmin = User.IsInRole(VaiTro.Admin);
     string Cls(TabLop t) => t == Model.Tab ? "tab active" : "tab";
+    string? Aria(TabLop t) => t == Model.Tab ? "page" : null;
 }
 <div class="page-head">
     <div>
-        <div class="label mb-1">Lớp học phần · @l.HocKy · @LichHoc.TenThu(l.Thu) tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</div>
-        <h1><span class="mono">@l.MaLHP</span> — @l.MaHPNavigation.TenHP</h1>
+        @if (laAdmin)
+        {
+            <a asp-controller="LopHocPhan" asp-action="Index" class="back">@BieuTuong.Ve("arrow-left")Lớp học phần</a>
+        }
+        else
+        {
+            <a asp-controller="GiangDay" asp-action="Index" class="back">@BieuTuong.Ve("arrow-left")Lớp của tôi</a>
+        }
+        <h1 class="d-flex align-items-center gap-2 flex-wrap"><span class="badge-ma" style="font-size:14px">@l.MaLHP</span>@l.MaHPNavigation.TenHP</h1>
+        <div class="sub">Học kỳ @l.HocKy, @LichHoc.TenThu(l.Thu) tiết @LichHoc.Tiet(l.TietBatDau, l.SoTiet)</div>
     </div>
-    @if (laAdmin)
-    {
-        <a asp-controller="LopHocPhan" asp-action="Index" class="btn btn-outline-secondary">Danh sách lớp</a>
-    }
-    else
-    {
-        <a asp-controller="GiangDay" asp-action="Index" class="btn btn-outline-secondary">Lớp của tôi</a>
-    }
 </div>
-<nav class="tabs mb-4" aria-label="Khu vực lớp">
-    <a class="@Cls(TabLop.SinhVien)" asp-controller="@(laAdmin ? "LopHocPhan" : "GiangDay")" asp-action="ChiTiet" asp-route-id="@l.MaLHP">Sinh viên</a>
-    <a class="@Cls(TabLop.BuoiHoc)" asp-controller="DiemDanh" asp-action="Lop" asp-route-id="@l.MaLHP">Buổi học &amp; điểm danh</a>
-    <a class="@Cls(TabLop.ThongKe)" asp-controller="DiemDanh" asp-action="ThongKe" asp-route-id="@l.MaLHP">Thống kê chuyên cần</a>
+<nav class="tabs" aria-label="Khu vực lớp">
+    <a class="@Cls(TabLop.SinhVien)" aria-current="@Aria(TabLop.SinhVien)" asp-controller="@(laAdmin ? "LopHocPhan" : "GiangDay")" asp-action="ChiTiet" asp-route-id="@l.MaLHP">@BieuTuong.Ve("users")Sinh viên</a>
+    <a class="@Cls(TabLop.BuoiHoc)" aria-current="@Aria(TabLop.BuoiHoc)" asp-controller="DiemDanh" asp-action="Lop" asp-route-id="@l.MaLHP">@BieuTuong.Ve("calendar-check")Buổi học và điểm danh</a>
+    <a class="@Cls(TabLop.ThongKe)" aria-current="@Aria(TabLop.ThongKe)" asp-controller="DiemDanh" asp-action="ThongKe" asp-route-id="@l.MaLHP">@BieuTuong.Ve("layers")Thống kê chuyên cần</a>
 </nav>

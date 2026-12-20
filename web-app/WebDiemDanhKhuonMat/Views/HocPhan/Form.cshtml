@@ -3,27 +3,31 @@
     ViewData["Title"] = Model.LaSua ? $"Sửa học phần {Model.MaHP}" : "Thêm học phần";
 }
 <div class="page-head">
-    <div><div class="label mb-1">Học phần</div><h1>@(Model.LaSua ? $"Sửa {Model.MaHP}" : "Thêm học phần")</h1></div>
+    <div>
+        <a asp-action="Index" class="back">@BieuTuong.Ve("arrow-left")Học phần</a>
+        <h1>@(Model.LaSua ? $"Sửa học phần {Model.MaHP}" : "Thêm học phần")</h1>
+        <div class="sub">Các trường có dấu <span style="color:var(--err)">*</span> là bắt buộc.</div>
+    </div>
 </div>
 
-<form asp-action="@(Model.LaSua ? "Edit" : "Create")" asp-route-id="@(Model.LaSua ? Model.MaHP : null)" method="post" class="form-panel" novalidate>
+<form asp-action="@(Model.LaSua ? "Edit" : "Create")" asp-route-id="@(Model.LaSua ? Model.MaHP : null)" method="post" class="form-panel" style="max-width:560px" novalidate>
     <div asp-validation-summary="ModelOnly" class="notice notice-err"></div>
     <input type="hidden" asp-for="LaSua" />
     <div class="row g-3">
-        <div class="col-sm-4">
+        <div class="col-sm-5">
             <label asp-for="MaHP" class="form-label"></label>
-            <input asp-for="MaHP" class="form-control mono" readonly="@Model.LaSua" />
+            <input asp-for="MaHP" class="form-control mono" readonly="@Model.LaSua" placeholder="CT101" />
             <span asp-validation-for="MaHP"></span>
-        </div>
-        <div class="col-sm-8">
-            <label asp-for="TenHP" class="form-label"></label>
-            <input asp-for="TenHP" class="form-control" />
-            <span asp-validation-for="TenHP"></span>
         </div>
         <div class="col-sm-4">
             <label asp-for="SoTinChi" class="form-label"></label>
             <input asp-for="SoTinChi" class="form-control mono" type="number" min="1" max="20" />
             <span asp-validation-for="SoTinChi"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="TenHP" class="form-label"></label>
+            <input asp-for="TenHP" class="form-control" placeholder="Cơ sở dữ liệu" />
+            <span asp-validation-for="TenHP"></span>
         </div>
     </div>
     <div class="form-actions">
